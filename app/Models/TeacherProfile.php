@@ -32,6 +32,14 @@ use Illuminate\Support\Facades\Storage;
     'is_active',
     'is_accepting_requests',
     'is_verified',
+    'verification_status',
+    'verification_requested_at',
+    'verification_reviewed_at',
+    'verification_reviewed_by',
+    'verification_rejected_reason',
+    'verification_admin_notes',
+    'verification_public_note',
+    'verified_at',
     'activated_at',
     'paused_at',
 ])]
@@ -84,12 +92,46 @@ class TeacherProfile extends Model
         self::TOOL_NOT_DECIDED,
     ];
 
+    public const VERIFICATION_NOT_REQUESTED = 'not_requested';
+
+    public const VERIFICATION_PENDING = 'pending';
+
+    public const VERIFICATION_APPROVED = 'approved';
+
+    public const VERIFICATION_REJECTED = 'rejected';
+
+    public const VERIFICATION_REVOKED = 'revoked';
+
+    public const VERIFICATION_STATUSES = [
+        self::VERIFICATION_NOT_REQUESTED,
+        self::VERIFICATION_PENDING,
+        self::VERIFICATION_APPROVED,
+        self::VERIFICATION_REJECTED,
+        self::VERIFICATION_REVOKED,
+    ];
+
     /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function verificationReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verification_reviewed_by');
+    }
+
+    /**
+     * @return HasMany<TeacherVerificationRequest, $this>
+     */
+    public function verificationRequests(): HasMany
+    {
+        return $this->hasMany(TeacherVerificationRequest::class);
     }
 
     /**
@@ -126,6 +168,9 @@ class TeacherProfile extends Model
             'is_active' => 'boolean',
             'is_accepting_requests' => 'boolean',
             'is_verified' => 'boolean',
+            'verification_requested_at' => 'datetime',
+            'verification_reviewed_at' => 'datetime',
+            'verified_at' => 'datetime',
             'show_badges' => 'boolean',
             'show_reviews' => 'boolean',
             'show_reputation_summary' => 'boolean',

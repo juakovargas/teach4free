@@ -392,7 +392,7 @@ export default function TeacherOfferForm({
                 <section className="grid gap-6 rounded-lg border border-slate-200 bg-white p-6 shadow-xs md:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
                     <div className="space-y-2 md:col-span-2">
                         <Label>{t('teacher_offers.languages')}</Label>
-                        <div className="flex flex-wrap gap-3">
+                        <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap">
                             {languages.map((language) => (
                                 <label key={language.id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-800">
                                     <Checkbox checked={data.language_ids.includes(language.id)} onCheckedChange={(checked) => toggleLanguage(language.id, checked === true)} />
@@ -417,7 +417,7 @@ export default function TeacherOfferForm({
                         <Textarea id="materials_summary" value={data.materials_summary} onChange={(event) => setData('materials_summary', event.target.value)} />
                         <InputError message={errors.materials_summary} />
                     </div>
-                    <div className="flex flex-wrap gap-4 md:col-span-2">
+                    <div className="grid gap-3 sm:grid-cols-2 md:col-span-2 xl:flex xl:flex-wrap">
                         <Toggle checked={data.is_public} onChange={(checked) => setData('is_public', checked)} label={t('teacher_offers.is_public')} />
                         <Toggle checked={data.is_active} onChange={(checked) => setData('is_active', checked)} label={t('teacher_offers.is_active')} />
                         <Toggle checked={data.is_accepting_applications} onChange={(checked) => setData('is_accepting_applications', checked)} label={t('teacher_offers.accepting_applications')} />
@@ -434,12 +434,12 @@ export default function TeacherOfferForm({
                     {t('teacher_offers.help_body')}
                 </ContextualHelp>
 
-                <div className="flex gap-3">
-                    <Button disabled={processing || languages.length === 0}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Button className="w-full sm:w-auto" disabled={processing || languages.length === 0}>
                         <Save />
                         {t('actions.save')}
                     </Button>
-                    <Button variant="outline" asChild>
+                    <Button variant="outline" className="w-full sm:w-auto" asChild>
                         <Link href="/teacher/offers">{t('actions.cancel')}</Link>
                     </Button>
                     {data.is_public && data.is_active && (

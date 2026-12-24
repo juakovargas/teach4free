@@ -2332,3 +2332,191 @@ Manual verification checklist:
 19. Confirm admin/private page has noindex meta.
 
 20. Check that public pages still render normally.
+
+Mobile readiness and PWA foundation - 2026-05-20
+------------------------------------------------
+
+Focused automated checks and build checks were executed for this task.
+
+Commands executed:
+
+- php -l tests\Feature\PwaFoundationTest.php; php -l lang\en\ui.php; php -l lang\es\ui.php; php -l lang\fr\ui.php
+- Result: Passed. No PHP syntax errors.
+
+- npm run types:check
+- Result: Passed. TypeScript reported no errors.
+
+- Get-Content -Raw public\manifest.webmanifest | ConvertFrom-Json | Select-Object name, display, start_url
+- Result: Passed. Manifest JSON parsed and reported Teach4Free, standalone and /.
+
+- composer run lint:check
+- Result: Passed. Pint reported no required changes.
+
+- npm run lint:check
+- Result: Passed. ESLint reported no errors.
+
+- php artisan test tests\Feature\PwaFoundationTest.php
+- Result: Passed. 2 tests, 20 assertions.
+
+- php artisan test tests\Feature\PublicPagesTest.php tests\Feature\PwaFoundationTest.php
+- Result: Passed. 10 tests, 127 assertions.
+
+- npm run build
+- Result: Passed. Vite production build completed.
+- Note: Vite printed plugin timing warnings, but the build succeeded.
+
+- Invoke-WebRequest http://127.0.0.1:8000 -UseBasicParsing -TimeoutSec 5
+- Result: Passed. HTTP status 200.
+- Note: Port 8000 was already in use by a local server, so no additional Laravel server process was started.
+
+Additional asset verification:
+
+- Generated app icon placeholder files under public/icons.
+- Verified generated PNG dimensions:
+  - teach4free-icon-192.png: 192x192.
+  - teach4free-icon-512.png: 512x512.
+  - teach4free-maskable-512.png: 512x512.
+  - teach4free-apple-touch-icon.png: 180x180.
+
+Note:
+
+- An initial inline php -r manifest validation command failed because of PowerShell quoting, not because of invalid manifest JSON. The manifest was validated successfully afterward with ConvertFrom-Json and by PwaFoundationTest.
+- The in-app Browser plugin instructions were available, but the required Node REPL browser-control tool was not exposed in this session, so an automated in-app browser visual pass was not executed.
+
+Implementation notes:
+
+- Added public/manifest.webmanifest.
+- Added Teach4Free placeholder app icons under public/icons.
+- Added mobile/PWA meta tags to the main Blade layout.
+- Added viewport-fit=cover and safe-area CSS utilities.
+- Added public mobile drawer navigation.
+- Added authenticated mobile bottom navigation.
+- Improved mobile chat layout, message wrapping, latest-message scroll and composer reachability.
+- Improved mobile form action stacking on public filters, preferences, teacher profile, teaching offer form, applications and sessions.
+- Added horizontal-scroll-safe minimum widths to important admin tables.
+- Updated external meeting links to use target="_blank" with rel="noopener noreferrer" and a translated helper note.
+- A service worker was intentionally not added in this branch.
+
+Manual verification checklist:
+
+1. Run:
+   npm run dev
+   php artisan serve
+
+2. Open Chrome DevTools responsive mode.
+
+3. Test public pages at mobile widths:
+   - Home
+   - Offers
+   - Offer detail
+   - Teachers
+   - Teacher detail
+   - Legal pages
+
+4. Test authenticated user pages at mobile widths:
+   - Dashboard
+   - Preferences
+   - Teacher profile
+   - My sessions
+   - Messages
+   - Conversation detail
+   - Notifications
+   - My reports
+
+5. Test admin pages at tablet/mobile widths:
+   - Admin dashboard
+   - Users
+   - Incidents/reports
+   - Reviews
+   - World map
+
+6. Confirm no horizontal overflow on key pages.
+
+7. Confirm mobile navigation works.
+
+8. Confirm logout, language selector, messages and notifications are accessible.
+
+9. Confirm chat input is usable on mobile.
+
+10. Confirm message action menu works on touch/mobile.
+
+11. Confirm cookie consent modal/banner is usable on mobile.
+
+12. Open:
+    /manifest.webmanifest
+
+13. Confirm manifest JSON loads.
+
+14. Check browser devtools Application tab.
+
+15. Confirm icons are not missing.
+
+16. Confirm external meeting links open safely.
+
+Product completion: open sessions and launch security hardening - 2026-05-21
+----------------------------------------------------------------------------
+
+Tests, seeders and production build were not executed in this task to save tokens. They must be run manually by the user.
+
+Commands intentionally not run in this task:
+
+- php artisan migrate
+- php artisan migrate --seed
+- php artisan migrate:fresh --seed
+- php artisan test
+- npm run build
+- npm run dev
+
+Manual verification checklist:
+
+1. Run manually:
+   php artisan migrate --seed
+
+2. Open:
+   /open-sessions
+
+3. Confirm upcoming open sessions appear.
+
+4. Filter by language.
+
+5. Filter by category.
+
+6. Filter by date range.
+
+7. Open a session/offer detail.
+
+8. Try joining as guest and confirm login/register prompt appears.
+
+9. Login as student.
+
+10. Join an open session.
+
+11. Confirm enrolled state appears.
+
+12. Confirm meeting URL is visible only after joining if configured.
+
+13. Leave the session.
+
+14. Confirm capacity updates.
+
+15. Login as teacher and confirm own session cannot be joined as student.
+
+16. Login as admin and confirm open sessions are visible in admin/session area.
+
+17. Confirm /open-sessions appears in sitemap if sitemap exists.
+
+18. Try repeated report/message/join actions and confirm rate limiting does not break normal use.
+
+19. Confirm banned/blocked demo user cannot join or message if such demo user exists.
+
+20. Check response headers for basic security headers.
+
+Additional manual checks:
+
+1. Confirm the public header, mobile drawer and footer link to /open-sessions.
+
+2. Confirm the homepage shows upcoming open sessions or the teacher CTA when no sessions exist.
+
+3. Confirm admin /admin/platform-settings shows the security checklist.
+
+4. Confirm external meeting links still open with target blank and rel noopener noreferrer where visible.

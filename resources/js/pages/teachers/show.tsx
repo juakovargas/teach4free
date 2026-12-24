@@ -224,9 +224,12 @@ export default function TeacherShow({ teacher, reputationSummary, reviewSummary,
                                             {teacher.name}
                                         </h1>
                                         {teacher.is_verified && (
-                                            <Badge className="rounded-full bg-emerald-700 text-white hover:bg-emerald-700">
+                                            <Badge
+                                                className="rounded-full bg-emerald-700 text-white hover:bg-emerald-700"
+                                                title={t('teacher_verification.public_badge_help')}
+                                            >
                                                 <ShieldCheck className="mr-1 size-3" />
-                                                {t('home.teacher_verified')}
+                                                {t('teacher_verification.public_badge')}
                                             </Badge>
                                         )}
                                     </div>
@@ -242,6 +245,11 @@ export default function TeacherShow({ teacher, reputationSummary, reviewSummary,
                                     {publicIntro && (
                                         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                                             {publicIntro}
+                                        </p>
+                                    )}
+                                    {teacher.is_verified && (
+                                        <p className="mt-3 max-w-3xl text-xs leading-5 text-muted-foreground">
+                                            {t('teacher_verification.public_badge_help')}
                                         </p>
                                     )}
                                     {location && (

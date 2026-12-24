@@ -32,6 +32,7 @@ type Stats = {
     total_users: number;
     active_students: number;
     active_teachers: number;
+    pending_teacher_verifications: number;
     mixed_users: number;
     published_teaching_offers: number;
     open_public_sessions: number;
@@ -162,6 +163,7 @@ export default function AdminDashboard({ stats, growth, activity, world }: Props
         { label: t('admin.total_users'), value: stats.total_users, icon: Users, href: '/admin/users' },
         { label: t('admin.active_students'), value: stats.active_students, icon: GraduationCap, href: '/admin/students' },
         { label: t('admin.active_teachers'), value: stats.active_teachers, icon: Presentation, href: '/admin/teachers' },
+        { label: t('admin.pending_teacher_verifications'), value: stats.pending_teacher_verifications, icon: ShieldAlert, href: '/admin/teacher-verifications?status=pending' },
         { label: t('admin.mixed_users'), value: stats.mixed_users, icon: Users, href: '/admin/users?profile=both' },
         { label: t('admin.published_teaching_offers'), value: stats.published_teaching_offers, icon: Flag, href: '/admin/teaching-offers' },
         { label: t('admin.pending_applications'), value: stats.pending_applications, icon: UserCheck, href: '/admin/applications' },
@@ -184,7 +186,7 @@ export default function AdminDashboard({ stats, growth, activity, world }: Props
     ];
 
     const operations = [
-        { label: t('admin.open_public_sessions'), value: stats.open_public_sessions, icon: Globe2, href: '/admin/open-sessions' },
+        { label: t('admin.open_public_sessions'), value: stats.open_public_sessions, icon: Globe2, href: '/admin/sessions?status=scheduled&open_public=1' },
         { label: t('admin.waitlisted_applications'), value: stats.waitlisted_applications, icon: UserCheck, href: '/admin/applications' },
         { label: t('admin.active_languages'), value: stats.active_languages, icon: Languages, href: '/admin/languages' },
         { label: t('admin.categories'), value: stats.categories, icon: FileText, href: '/admin/categories' },

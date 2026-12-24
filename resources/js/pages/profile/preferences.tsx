@@ -214,6 +214,7 @@ export default function Preferences({
                         </div>
                         <Button
                             type="button"
+                            className="w-full sm:w-auto"
                             onClick={submitAvatar}
                             disabled={
                                 avatarForm.processing || !avatarForm.data.avatar
@@ -494,7 +495,7 @@ export default function Preferences({
                     {t('profile_preferences.help_body')}
                 </ContextualHelp>
 
-                <Button disabled={processing}>
+                <Button className="w-full sm:w-auto" disabled={processing}>
                     <Save />
                     {t('actions.save')}
                 </Button>

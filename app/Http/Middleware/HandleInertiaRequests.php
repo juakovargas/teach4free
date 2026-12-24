@@ -7,6 +7,7 @@ use App\Models\CookieSetting;
 use App\Models\Incident;
 use App\Models\PlatformTrackingSetting;
 use App\Models\ReviewReport;
+use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Services\ConversationService;
 use Illuminate\Http\Request;
@@ -139,6 +140,7 @@ class HandleInertiaRequests extends Middleware
                 'open_incidents' => 0,
                 'open_conversation_reports' => 0,
                 'open_review_reports' => 0,
+                'pending_teacher_verifications' => 0,
                 'pending_moderation' => 0,
                 'reports_awaiting_response' => 0,
             ];
@@ -155,6 +157,9 @@ class HandleInertiaRequests extends Middleware
             : 0;
         $openReviewReports = $hasReviewReports
             ? ReviewReport::query()->where('status', ReviewReport::STATUS_OPEN)->count()
+            : 0;
+        $pendingTeacherVerifications = Schema::hasColumn('teacher_profiles', 'verification_status')
+            ? TeacherProfile::query()->where('verification_status', TeacherProfile::VERIFICATION_PENDING)->count()
             : 0;
         $reportsAwaitingResponse = ($hasIncidents && Schema::hasColumn('incidents', 'public_response')
             ? Incident::query()
@@ -175,7 +180,8 @@ class HandleInertiaRequests extends Middleware
             'open_incidents' => $openIncidents,
             'open_conversation_reports' => $openConversationReports,
             'open_review_reports' => $openReviewReports,
-            'pending_moderation' => $openIncidents + $openConversationReports + $openReviewReports,
+            'pending_teacher_verifications' => $pendingTeacherVerifications,
+            'pending_moderation' => $openIncidents + $openConversationReports + $openReviewReports + $pendingTeacherVerifications,
             'reports_awaiting_response' => $reportsAwaitingResponse,
         ];
     }

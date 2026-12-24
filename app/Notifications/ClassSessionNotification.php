@@ -24,6 +24,8 @@ class ClassSessionNotification extends Notification
 
     public const EVENT_STUDENT_CANCELLED = 'session_student_cancelled';
 
+    public const EVENT_OPEN_SESSION_JOINED = 'open_session_joined';
+
     public function __construct(
         private readonly ClassSession $session,
         private readonly string $event,

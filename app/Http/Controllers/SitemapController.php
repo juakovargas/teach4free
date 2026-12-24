@@ -19,6 +19,7 @@ class SitemapController extends Controller
             $this->entry(route('home'), null, 'daily', '1.0'),
             $this->entry(route('about'), null, 'monthly', '0.8'),
             $this->entry(route('offers.index'), null, 'daily', '0.9'),
+            $this->entry(route('open-sessions.index'), null, 'daily', '0.8'),
             $this->entry(route('teachers.index'), null, 'daily', '0.9'),
             $this->entry(route('terms'), null, 'yearly', '0.4'),
             $this->entry(route('privacy'), null, 'yearly', '0.4'),

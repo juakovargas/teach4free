@@ -17,6 +17,16 @@ class PlatformSettingsController extends Controller
         return Inertia::render('admin/platform-settings', [
             'settings' => PlatformSetting::current()->load('updater:id,name,email'),
             'supportedLocales' => config('app.supported_locales', ['en', 'es', 'fr']),
+            'securityChecklist' => [
+                ['key' => 'debug_disabled', 'status' => app()->isProduction() ? ! config('app.debug') : null],
+                ['key' => 'https_required', 'status' => request()->isSecure()],
+                ['key' => 'rate_limiting_active', 'status' => true],
+                ['key' => 'admin_routes_protected', 'status' => true],
+                ['key' => 'private_noindex_active', 'status' => true],
+                ['key' => 'upload_limits_active', 'status' => true],
+                ['key' => 'security_headers_active', 'status' => true],
+                ['key' => 'csp_pending', 'status' => false],
+            ],
         ]);
     }
 

@@ -137,7 +137,64 @@
         @apply border-border;
     }
 
+    html {
+        overflow-x: hidden;
+    }
+
     body {
         @apply bg-background text-foreground;
+        overflow-x: hidden;
+        min-height: 100svh;
+        text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    img,
+    svg,
+    video,
+    canvas {
+        max-width: 100%;
+    }
+}
+
+@layer utilities {
+    .safe-area-x {
+        padding-right: max(env(safe-area-inset-right), 0px);
+        padding-left: max(env(safe-area-inset-left), 0px);
+    }
+
+    .safe-area-top {
+        padding-top: max(env(safe-area-inset-top), 0px);
+    }
+
+    .safe-area-bottom {
+        padding-bottom: max(env(safe-area-inset-bottom), 0px);
+    }
+
+    .pb-mobile-nav {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .scrollbar-stable {
+        scrollbar-gutter: stable;
+    }
+
+    .break-anywhere {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+
+@media (pointer: coarse) {
+    [data-slot='button'],
+    [data-slot='select-trigger'],
+    input,
+    select {
+        min-height: 2.75rem;
+    }
+
+    [data-slot='button'][data-size='icon'],
+    button[aria-label] {
+        min-width: 2.75rem;
     }
 }

@@ -400,6 +400,7 @@ class PublicTeacherController extends Controller
                 'city' => $profile?->show_location ? $offer->user->city : null,
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
                 'profile_url' => route('teachers.show', $offer->user),
+                'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($profile, $reputation),
             ],

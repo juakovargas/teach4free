@@ -14,7 +14,7 @@ createInertiaApp({
     title: (title) => title || appName,
     layout: (name) => {
         switch (true) {
-            case name === 'welcome' || name === 'about' || name.startsWith('offers/') || name.startsWith('teachers/') || name.startsWith('content/'):
+            case name === 'welcome' || name === 'about' || name.startsWith('open-sessions/') || name.startsWith('offers/') || name.startsWith('teachers/') || name.startsWith('content/'):
                 return PublicLayout;
             case name.startsWith('support/'):
                 return PublicLayout;

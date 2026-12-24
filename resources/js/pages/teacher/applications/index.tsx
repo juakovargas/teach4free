@@ -172,29 +172,29 @@ function ApplicationCard({ application }: { application: Application }) {
                         placeholder={t('teacher_applications.response_placeholder')}
                     />
                     {errors.teacher_response && <p className="text-sm text-destructive">{errors.teacher_response}</p>}
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" size="sm" asChild>
+                    <div className="grid gap-2 sm:flex sm:flex-wrap">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
                             <Link href={`/offers/${application.offer.slug}`}>{t('teacher_applications.view_offer')}</Link>
                         </Button>
                         {application.conversation && (
-                            <Button variant="outline" size="sm" asChild>
+                            <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
                                 <Link href={`/messages/${application.conversation.id}`}>{t('messages.open_conversation')}</Link>
                             </Button>
                         )}
                         {actionable && (
                             <>
-                                <Button size="sm" disabled={processing} onClick={(event) => submit(event, 'accept')}>
+                                <Button size="sm" className="w-full sm:w-auto" disabled={processing} onClick={(event) => submit(event, 'accept')}>
                                     <CheckCircle2 />
                                     {t('teacher_applications.accept')}
                                 </Button>
-                                <Button variant="outline" size="sm" disabled={processing} onClick={(event) => submit(event, 'reject')}>
+                                <Button variant="outline" size="sm" className="w-full sm:w-auto" disabled={processing} onClick={(event) => submit(event, 'reject')}>
                                     <XCircle />
                                     {t('teacher_applications.reject')}
                                 </Button>
                             </>
                         )}
                         {cancellable && (
-                            <Button variant="outline" size="sm" disabled={processing} onClick={(event) => submit(event, 'cancel')}>
+                            <Button variant="outline" size="sm" className="w-full sm:w-auto" disabled={processing} onClick={(event) => submit(event, 'cancel')}>
                                 <XCircle />
                                 {t('teacher_applications.cancel')}
                             </Button>
@@ -228,7 +228,7 @@ function ApplicationCard({ application }: { application: Application }) {
                             <Input type="number" min="1" max="500" value={scheduleForm.data.capacity} onChange={(event) => scheduleForm.setData('capacity', event.target.value)} />
                         </Field>
                         <Field label={t('sessions.meeting_tool')} error={scheduleForm.errors.meeting_tool}>
-                            <select className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={scheduleForm.data.meeting_tool} onChange={(event) => scheduleForm.setData('meeting_tool', event.target.value)}>
+                            <select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={scheduleForm.data.meeting_tool} onChange={(event) => scheduleForm.setData('meeting_tool', event.target.value)}>
                                 {['not_decided', 'google_meet', 'jitsi', 'zoom', 'discord', 'microsoft_teams', 'custom'].map((tool) => (
                                     <option key={tool} value={tool}>{t(`meeting_tools.${tool}`)}</option>
                                 ))}
@@ -241,7 +241,7 @@ function ApplicationCard({ application }: { application: Application }) {
                     <Field label={t('teacher_applications.response_placeholder')} error={scheduleForm.errors.teacher_response}>
                         <Textarea value={scheduleForm.data.teacher_response} onChange={(event) => scheduleForm.setData('teacher_response', event.target.value)} />
                     </Field>
-                    <Button className="w-fit" disabled={scheduleForm.processing}>
+                    <Button className="w-full sm:w-fit" disabled={scheduleForm.processing}>
                         <CalendarPlus />
                         {t('teacher_applications.schedule_session')}
                     </Button>

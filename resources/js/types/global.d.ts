@@ -35,6 +35,7 @@ declare module '@inertiajs/core' {
                 open_incidents: number;
                 open_conversation_reports: number;
                 open_review_reports: number;
+                pending_teacher_verifications: number;
                 pending_moderation: number;
                 reports_awaiting_response: number;
             };

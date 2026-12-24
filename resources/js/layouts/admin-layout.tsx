@@ -42,7 +42,7 @@ import { LanguageSelector } from '@/components/language-selector';
 import { MessageMenu } from '@/components/message-menu';
 import { NotificationMenu } from '@/components/notification-menu';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
@@ -58,7 +58,7 @@ type AdminNavItem = {
     badgeKey?: AdminModerationKey;
 };
 
-type AdminModerationKey = 'open_incidents' | 'open_conversation_reports' | 'open_review_reports' | 'pending_moderation' | 'reports_awaiting_response';
+type AdminModerationKey = 'open_incidents' | 'open_conversation_reports' | 'open_review_reports' | 'pending_teacher_verifications' | 'pending_moderation' | 'reports_awaiting_response';
 
 type AdminNavGroup = {
     labelKey: string;
@@ -81,6 +81,7 @@ const groups: AdminNavGroup[] = [
         items: [
             { labelKey: 'admin_sections.users', href: '/admin/users', icon: Users },
             { labelKey: 'admin_sections.teachers', href: '/admin/teachers', icon: Presentation },
+            { labelKey: 'admin_sections.teacher_verifications', href: '/admin/teacher-verifications', icon: ShieldCheck, badgeKey: 'pending_teacher_verifications' },
             { labelKey: 'admin_sections.reputation', href: '/admin/reputation', icon: ShieldCheck },
             { labelKey: 'admin_sections.students', href: '/admin/students', icon: GraduationCap },
         ],
@@ -147,7 +148,7 @@ export default function AdminLayout({ children, breadcrumbs = [] }: Props) {
             </Head>
             <ConsentAwareTrackingScripts />
             <CookieConsentManager />
-            <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+            <header className="safe-area-x sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
                 <div className="flex h-16 items-center gap-3 px-3 sm:px-5">
                     <Sheet>
                         <SheetTrigger asChild>
@@ -155,17 +156,18 @@ export default function AdminLayout({ children, breadcrumbs = [] }: Props) {
                                 <SlidersHorizontal className="size-5" />
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="left" className="w-80 overflow-y-auto p-0">
+                        <SheetContent side="left" className="safe-area-x safe-area-top safe-area-bottom w-80 overflow-y-auto p-0">
+                            <SheetTitle className="sr-only">{t('navigation.menu')}</SheetTitle>
                             <AdminSidebar />
                         </SheetContent>
                     </Sheet>
-                    <Link href="/admin" className="flex min-w-0 items-center gap-2">
+                    <Link href="/admin" className="flex min-w-0 items-center gap-2 [&>div:last-child]:hidden sm:[&>div:last-child]:grid">
                         <AppLogo />
                     </Link>
                     <div className="hidden min-w-0 flex-1 md:block">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
                     </div>
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
                         <AppearanceToggle />
                         <LanguageSelector />
                         <MessageMenu />

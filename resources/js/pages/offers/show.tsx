@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, CalendarClock, Clock, ExternalLink, GraduationCap, Languages, Star, Users } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Clock, ExternalLink, GraduationCap, Languages, ShieldCheck, Star, Users } from 'lucide-react';
 import type { FormEvent } from 'react';
 import type { ComponentType } from 'react';
 import { EarnedBadgePill } from '@/components/badges/badge-display';
@@ -44,6 +44,7 @@ type Offer = {
         country_code?: string | null;
         profile_url?: string | null;
         headline?: string | null;
+        is_verified?: boolean;
         rating_summary?: { average: number | null; count: number } | null;
         reputation_summary?: PublicReputationSummary | null;
         featured_badges?: PublicBadge[];
@@ -146,7 +147,18 @@ export default function PublicOfferShow({ offer, seatSummary, currentApplication
                             </Avatar>
                             <div className="min-w-0">
                                 <p className="text-sm text-muted-foreground">{t('offers.teacher')}</p>
-                                <p className="font-semibold group-hover:text-emerald-700 dark:group-hover:text-emerald-300">{offer.user.name}</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <p className="font-semibold group-hover:text-emerald-700 dark:group-hover:text-emerald-300">{offer.user.name}</p>
+                                    {offer.user.is_verified && (
+                                        <Badge
+                                            className="rounded-full bg-emerald-700 text-[0.68rem] text-white hover:bg-emerald-700"
+                                            title={t('teacher_verification.public_badge_help')}
+                                        >
+                                            <ShieldCheck className="mr-1 size-3" />
+                                            {t('teacher_verification.public_badge_short')}
+                                        </Badge>
+                                    )}
+                                </div>
                                 <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
                                     {offer.user.headline ?? t('home.teacher_default_headline')}
                                 </p>
@@ -291,12 +303,17 @@ export default function PublicOfferShow({ offer, seatSummary, currentApplication
                                 </p>
                             )}
                             {visibleMeetingUrl && (
-                                <Button className="mt-4 w-full" asChild>
-                                    <a href={visibleMeetingUrl} target="_blank" rel="noreferrer">
-                                        <ExternalLink />
-                                        {t('offers.open_external_meeting')}
-                                    </a>
-                                </Button>
+                                <div className="mt-4 space-y-2">
+                                    <Button className="w-full" asChild>
+                                        <a href={visibleMeetingUrl} target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink />
+                                            {t('offers.open_external_meeting')}
+                                        </a>
+                                    </Button>
+                                    <p className="text-xs leading-5 text-muted-foreground">
+                                        {t('common.external_meeting_link_hint')}
+                                    </p>
+                                </div>
                             )}
                             {auth.user && auth.user.email_verified_at && !isOwnOffer && !currentApplication && offer.is_accepting_applications && (
                                 <form onSubmit={submit} className="mt-5 space-y-4">

@@ -138,6 +138,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return HasMany<TeacherVerificationRequest, $this>
+     */
+    public function teacherVerificationRequests(): HasMany
+    {
+        return $this->hasMany(TeacherVerificationRequest::class);
+    }
+
+    /**
      * @return HasOne<UserNotificationPreference, $this>
      */
     public function notificationPreference(): HasOne

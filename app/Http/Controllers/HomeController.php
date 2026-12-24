@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ClassSession;
 use App\Models\Language;
+use App\Models\PlatformSetting;
 use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
 use App\Models\TeachingOffer;
 use App\Models\User;
+use App\Services\OpenSessionDiscoveryService;
 use App\Services\SeoService;
 use App\Services\TeacherReputationService;
 use Illuminate\Database\Eloquent\Collection;
@@ -21,6 +23,7 @@ class HomeController extends Controller
     public function __construct(
         private readonly TeacherReputationService $reputations,
         private readonly SeoService $seo,
+        private readonly OpenSessionDiscoveryService $openSessions,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -33,6 +36,17 @@ class HomeController extends Controller
 
         $featuredOffers = $this->featuredOffers($locale);
         $openOffers = $this->openPublicOffers($locale);
+        $allowOpenSessions = PlatformSetting::current()->allow_open_public_sessions;
+        $upcomingOpenSessions = $this->openSessions->upcoming([], $request->user(), 6);
+        $openSessionsCount = $allowOpenSessions
+            ? ClassSession::query()
+                ->where('status', ClassSession::STATUS_SCHEDULED)
+                ->where('starts_at', '>=', now())
+                ->whereHas('offer', fn ($query) => $query
+                    ->publiclyVisible()
+                    ->where('session_type', TeachingOffer::SESSION_OPEN_PUBLIC))
+                ->count()
+            : 0;
         $featuredTeachers = $this->featuredTeachers();
 
         return Inertia::render('welcome', [
@@ -41,18 +55,14 @@ class HomeController extends Controller
             'featuredTeachers' => $featuredTeachers,
             'featuredOffers' => $featuredOffers,
             'openOffers' => $openOffers,
+            'openSessions' => $upcomingOpenSessions,
             'stats' => [
                 'teachers' => TeacherProfile::query()->where('is_active', true)->count(),
                 'students' => StudentProfile::query()->where('is_active', true)->count(),
                 'offers' => TeachingOffer::query()->publiclyVisible()->count(),
                 'languages' => Language::query()->where('is_active', true)->count(),
                 'countries' => User::query()->whereNotNull('country_code')->distinct('country_code')->count('country_code'),
-                'open_sessions' => ClassSession::query()
-                    ->where('status', ClassSession::STATUS_SCHEDULED)
-                    ->whereHas('offer', fn ($query) => $query
-                        ->publiclyVisible()
-                        ->where('session_type', TeachingOffer::SESSION_OPEN_PUBLIC))
-                    ->count(),
+                'open_sessions' => $openSessionsCount,
             ],
             'languageOfferUrl' => route('offers.index', ['language' => $locale]),
             'allOffersUrl' => route('offers.index'),
@@ -81,7 +91,7 @@ class HomeController extends Controller
             ->publiclyVisible()
             ->with([
                 'user:id,name,avatar_path,avatar_url,city,country_code',
-                'user.teacherProfile:id,user_id,is_active,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+                'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
                     ->with('badge')
@@ -101,7 +111,7 @@ class HomeController extends Controller
                 ->publiclyVisible()
                 ->with([
                     'user:id,name,avatar_path,avatar_url,city,country_code',
-                    'user.teacherProfile:id,user_id,is_active,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+                    'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                     'user.userBadges' => fn ($query) => $query
                         ->publiclyVisible()
                         ->with('badge')
@@ -138,7 +148,7 @@ class HomeController extends Controller
             ->publiclyVisible()
             ->with([
                 'user:id,name,avatar_path,avatar_url,city,country_code',
-                'user.teacherProfile:id,user_id,is_active,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+                'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
                     ->with('badge')
@@ -159,7 +169,7 @@ class HomeController extends Controller
                 ->publiclyVisible()
                 ->with([
                     'user:id,name,avatar_path,avatar_url,city,country_code',
-                    'user.teacherProfile:id,user_id,is_active,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+                    'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                     'user.userBadges' => fn ($query) => $query
                         ->publiclyVisible()
                         ->with('badge')
@@ -295,6 +305,7 @@ class HomeController extends Controller
                 'city' => $offer->user->teacherProfile?->show_location ? $offer->user->city : null,
                 'country_code' => $offer->user->teacherProfile?->show_location ? $offer->user->country_code : null,
                 'profile_url' => $offer->user->teacherProfile?->is_active ? route('teachers.show', $offer->user) : null,
+                'is_verified' => (bool) $offer->user->teacherProfile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($offer->user->teacherProfile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($offer->user->teacherProfile, $reputation),
                 'featured_badges' => $this->badgePayloads($offer->user, 2),

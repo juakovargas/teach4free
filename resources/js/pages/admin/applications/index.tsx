@@ -48,7 +48,7 @@ export default function AdminApplications({ applications }: Props) {
 
                 <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-[58rem] w-full text-left text-sm">
                             <thead className="border-b bg-slate-50 text-xs uppercase text-muted-foreground dark:bg-slate-950">
                                 <tr>
                                     <th className="px-4 py-3">{t('admin_applications.offer')}</th>
@@ -119,7 +119,7 @@ function Person({
                 <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
                 <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
-            <div>
+            <div className="min-w-0">
                 <p className="font-medium">{user.name}</p>
                 <p className="text-xs text-muted-foreground">{user.email}</p>
             </div>

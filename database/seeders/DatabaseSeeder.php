@@ -22,6 +22,7 @@ use App\Models\TeacherAvailability;
 use App\Models\TeacherAvailabilityException;
 use App\Models\TeacherProfile;
 use App\Models\TeacherReview;
+use App\Models\TeacherVerificationRequest;
 use App\Models\TeachingCategory;
 use App\Models\TeachingOffer;
 use App\Models\TeachingOfferApplication;
@@ -256,6 +257,8 @@ class DatabaseSeeder extends Seeder
                     'is_active' => true,
                     'is_accepting_requests' => $index % 6 !== 0,
                     'is_verified' => $index % 3 === 0,
+                    'verification_status' => $index % 3 === 0 ? TeacherProfile::VERIFICATION_APPROVED : TeacherProfile::VERIFICATION_NOT_REQUESTED,
+                    'verified_at' => $index % 3 === 0 ? now()->subDays($index + 1) : null,
                     'activated_at' => now()->subDays($index + 1),
                     'paused_at' => null,
                 ],
@@ -669,6 +672,69 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $openPublicDemoOffers = $offers
+            ->filter(fn (TeachingOffer $offer): bool => $offer->session_type === TeachingOffer::SESSION_OPEN_PUBLIC
+                && $offer->is_public
+                && $offer->is_active
+                && $offer->is_accepting_applications
+                && $offer->published_at !== null)
+            ->values();
+
+        foreach ($openPublicDemoOffers->take(8) as $index => $offer) {
+            $startsAt = now()->addDays($index + 1)->setTime(15 + ($index % 4), $index % 2 === 0 ? 0 : 30);
+            $capacity = $index < 2 ? 2 : [4, 6, 8, 10][$index % 4];
+
+            $session = ClassSession::updateOrCreate(
+                [
+                    'teaching_offer_id' => $offer->id,
+                    'title' => 'Open community demo session '.($index + 1),
+                ],
+                [
+                    'teacher_user_id' => $offer->user_id,
+                    'application_id' => null,
+                    'description' => 'Upcoming public Teach4Free session for the open sessions discovery page.',
+                    'starts_at' => $startsAt,
+                    'ends_at' => (clone $startsAt)->addMinutes($offer->duration_minutes),
+                    'timezone' => $offer->timezone,
+                    'capacity' => $capacity,
+                    'meeting_tool' => $offer->meeting_tool,
+                    'meeting_url' => $offer->meeting_url,
+                    'status' => ClassSession::STATUS_SCHEDULED,
+                    'cancellation_reason' => null,
+                    'completed_at' => null,
+                    'cancelled_at' => null,
+                    'no_show_marked_at' => null,
+                ],
+            );
+
+            $attendeeTarget = $index < 2 ? $capacity : min($index % 3, $capacity - 1);
+            $learners = $allLearners
+                ->reject(fn (User $learner): bool => $learner->id === $offer->user_id)
+                ->values();
+
+            if ($learners->isEmpty()) {
+                continue;
+            }
+
+            for ($seat = 0; $seat < $attendeeTarget; $seat++) {
+                $learner = $learners[($index + $seat) % $learners->count()];
+
+                ClassSessionAttendee::updateOrCreate(
+                    [
+                        'class_session_id' => $session->id,
+                        'user_id' => $learner->id,
+                    ],
+                    [
+                        'application_id' => null,
+                        'status' => ClassSessionAttendee::STATUS_ENROLLED,
+                        'joined_at' => now()->subDays($seat + 1),
+                        'cancelled_at' => null,
+                        'no_show_at' => null,
+                    ],
+                );
+            }
+        }
+
         if (Schema::hasTable('teacher_reviews')) {
             if (Schema::hasTable('review_reports')) {
                 DB::table('review_reports')->delete();
@@ -908,6 +974,8 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        $this->seedTeacherVerificationDemoData($admin);
+
         if (Schema::hasTable('conversations')) {
             DB::table('conversation_reports')->delete();
             DB::table('conversation_messages')->delete();
@@ -1046,6 +1114,133 @@ class DatabaseSeeder extends Seeder
         }
     }
 
+    private function seedTeacherVerificationDemoData(User $admin): void
+    {
+        if (! Schema::hasTable('teacher_verification_requests')) {
+            return;
+        }
+
+        TeacherVerificationRequest::query()->delete();
+
+        $profiles = TeacherProfile::query()
+            ->with('user:id,name,email')
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->limit(14)
+            ->get()
+            ->values();
+
+        foreach (TeacherProfile::query()->get() as $profile) {
+            $profile->forceFill([
+                'verification_status' => $profile->is_verified ? TeacherProfile::VERIFICATION_APPROVED : TeacherProfile::VERIFICATION_NOT_REQUESTED,
+                'verification_requested_at' => null,
+                'verification_reviewed_at' => $profile->is_verified ? now()->subDays(20) : null,
+                'verification_reviewed_by' => $profile->is_verified ? $admin->id : null,
+                'verification_rejected_reason' => null,
+                'verification_admin_notes' => $profile->is_verified ? 'Seeded approved verification from existing demo trust state.' : null,
+                'verification_public_note' => $profile->is_verified ? 'Reviewed for profile completeness and Teach4Free rule compliance.' : null,
+                'verified_at' => $profile->is_verified ? ($profile->verified_at ?? now()->subDays(20)) : null,
+            ])->save();
+        }
+
+        foreach ($profiles->take(3)->values() as $index => $profile) {
+            $this->seedVerificationRequestForProfile(
+                $profile,
+                TeacherProfile::VERIFICATION_PENDING,
+                $admin,
+                $index,
+                'I have completed my profile and agree to keep every class free.',
+                null,
+            );
+        }
+
+        foreach ($profiles->slice(3, 3)->values() as $index => $profile) {
+            $this->seedVerificationRequestForProfile(
+                $profile,
+                TeacherProfile::VERIFICATION_APPROVED,
+                $admin,
+                $index + 3,
+                'Please review my free teaching profile.',
+                null,
+                'Reviewed for completeness and Teach4Free rule compliance.',
+            );
+        }
+
+        foreach ($profiles->slice(6, 2)->values() as $index => $profile) {
+            $this->seedVerificationRequestForProfile(
+                $profile,
+                TeacherProfile::VERIFICATION_REJECTED,
+                $admin,
+                $index + 6,
+                'I would like my teacher profile reviewed.',
+                'Please add more teaching bio detail and make the free-teaching commitment clearer before requesting again.',
+            );
+        }
+
+        $revokedProfile = $profiles->get(8);
+        if ($revokedProfile) {
+            $this->seedVerificationRequestForProfile(
+                $revokedProfile,
+                TeacherProfile::VERIFICATION_REVOKED,
+                $admin,
+                8,
+                'Previously approved demo profile.',
+                'Verification was revoked in demo data after admin review context changed.',
+                'Verification removed after a later admin review.',
+            );
+        }
+    }
+
+    private function seedVerificationRequestForProfile(
+        TeacherProfile $profile,
+        string $status,
+        User $admin,
+        int $index,
+        string $message,
+        ?string $reason,
+        ?string $publicNote = null,
+    ): void {
+        $reviewed = in_array($status, [
+            TeacherProfile::VERIFICATION_APPROVED,
+            TeacherProfile::VERIFICATION_REJECTED,
+            TeacherProfile::VERIFICATION_REVOKED,
+        ], true);
+        $requestedAt = now()->subDays(10 + $index);
+        $reviewedAt = $reviewed ? now()->subDays(max(1, 8 - $index)) : null;
+
+        $verificationRequest = TeacherVerificationRequest::create([
+            'teacher_profile_id' => $profile->id,
+            'user_id' => $profile->user_id,
+            'status' => $status,
+            'request_message' => $message,
+            'teaching_experience_summary' => $profile->experience_summary,
+            'free_teaching_agreement' => true,
+            'no_payment_agreement' => true,
+            'accurate_information_agreement' => true,
+            'reviewed_by' => $reviewed ? $admin->id : null,
+            'reviewed_at' => $reviewedAt,
+            'rejection_reason' => $reason,
+            'admin_notes' => $reviewed ? 'Seeded teacher verification demo state.' : null,
+            'public_note' => $publicNote,
+        ]);
+        $verificationRequest->forceFill([
+            'created_at' => $requestedAt,
+            'updated_at' => $reviewedAt ?? $requestedAt,
+        ])->save();
+
+        $profile->forceFill([
+            'verification_status' => $status,
+            'verification_requested_at' => $requestedAt,
+            'verification_reviewed_at' => $reviewedAt,
+            'verification_reviewed_by' => $reviewed ? $admin->id : null,
+            'verification_rejected_reason' => in_array($status, [TeacherProfile::VERIFICATION_REJECTED, TeacherProfile::VERIFICATION_REVOKED], true) ? $reason : null,
+            'verification_admin_notes' => $reviewed ? 'Seeded teacher verification demo state.' : null,
+            'verification_public_note' => $publicNote,
+            'is_verified' => $status === TeacherProfile::VERIFICATION_APPROVED,
+            'verified_at' => $status === TeacherProfile::VERIFICATION_APPROVED ? $reviewedAt : null,
+        ])->save();
+    }
+
     private function seedReputationDemoData(string $password, User $admin, $allLearners, $languages, $subjects): void
     {
         if (! Schema::hasTable('teacher_reviews')) {
@@ -1159,6 +1354,8 @@ class DatabaseSeeder extends Seeder
                     'is_active' => true,
                     'is_accepting_requests' => true,
                     'is_verified' => $key === 'excellent',
+                    'verification_status' => $key === 'excellent' ? TeacherProfile::VERIFICATION_APPROVED : TeacherProfile::VERIFICATION_NOT_REQUESTED,
+                    'verified_at' => $key === 'excellent' ? now()->subDays(35) : null,
                     'show_badges' => $key !== 'new',
                     'show_reviews' => $key !== 'attention',
                     'show_reputation_summary' => $key !== 'attention',

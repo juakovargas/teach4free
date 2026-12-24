@@ -37,6 +37,7 @@ class AdminDashboardController extends Controller
         $hasSessions = Schema::hasTable('class_sessions');
         $hasBadges = Schema::hasTable('badges');
         $hasUserBadges = Schema::hasTable('user_badges');
+        $hasTeacherVerificationStatus = Schema::hasColumn('teacher_profiles', 'verification_status');
         $countryRows = User::query()
             ->whereNotNull('country_code')
             ->selectRaw('country_code, count(*) as users_count')
@@ -50,19 +51,24 @@ class AdminDashboardController extends Controller
                 'total_users' => User::query()->count(),
                 'active_students' => StudentProfile::query()->where('is_active', true)->count(),
                 'active_teachers' => TeacherProfile::query()->where('is_active', true)->count(),
-                'pending_teacher_verifications' => TeacherProfile::query()
-                    ->where('is_active', true)
-                    ->where('is_verified', false)
-                    ->count(),
+                'pending_teacher_verifications' => $hasTeacherVerificationStatus
+                    ? TeacherProfile::query()->where('verification_status', TeacherProfile::VERIFICATION_PENDING)->count()
+                    : TeacherProfile::query()
+                        ->where('is_active', true)
+                        ->where('is_verified', false)
+                        ->count(),
                 'mixed_users' => User::query()
                     ->whereHas('studentProfile', fn ($query) => $query->where('is_active', true))
                     ->whereHas('teacherProfile', fn ($query) => $query->where('is_active', true))
                     ->count(),
                 'published_teaching_offers' => TeachingOffer::query()->whereNotNull('published_at')->count(),
-                'open_public_sessions' => TeachingOffer::query()
-                    ->where('session_type', TeachingOffer::SESSION_OPEN_PUBLIC)
-                    ->where('is_active', true)
-                    ->count(),
+                'open_public_sessions' => $hasSessions ? ClassSession::query()
+                    ->where('status', ClassSession::STATUS_SCHEDULED)
+                    ->where('starts_at', '>=', now())
+                    ->whereHas('offer', fn ($query) => $query
+                        ->publiclyVisible()
+                        ->where('session_type', TeachingOffer::SESSION_OPEN_PUBLIC))
+                    ->count() : 0,
                 'pending_applications' => TeachingOfferApplication::query()
                     ->where('status', TeachingOfferApplication::STATUS_PENDING)
                     ->count(),

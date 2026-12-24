@@ -46,16 +46,105 @@ Current priority order
 ----------------------
 
 1. Session reminders
-2. Advanced badge/reputation rule configuration
-3. Advanced teacher profile customization
-4. Teacher verification workflow
-5. SEO metadata for teacher profiles
-6. Public open sessions calendar
-7. Favorites and alerts
-8. Mobile readiness/PWA foundation
-9. Push notifications
-10. Real-time chat
-11. Advanced recommendation/ranking engine
+2. Favorites and alerts
+3. Email delivery setup with real mailbox and demo aliases
+4. Push notifications
+5. Advanced security audit / penetration testing
+6. CSP hardening after compatibility review
+7. WebView/Capacitor wrapper or TWA evaluation
+8. Install prompt
+9. Optional Jitsi integration
+10. Advanced recommendation/ranking engine
+
+Implemented - Public open sessions calendar and launch security hardening
+------------------------------------------------------------------------
+
+The product completion branch is completed.
+
+Implemented:
+
+- Public /open-sessions discovery page for upcoming public open sessions.
+- Class sessions are the primary source, limited to scheduled, upcoming, active public offers with active unrestricted teachers.
+- Filters for search, language, category, subject, level, date range, mode and sort.
+- Responsive date-grouped session cards.
+- Join and leave actions for authenticated verified users.
+- Guests are sent to login before joining.
+- Teachers cannot join their own open sessions as students.
+- Full sessions can use the existing offer waiting list when available.
+- Meeting URLs remain hidden publicly and are shown only to enrolled users, the teacher or admins.
+- Home, public header and footer links to open sessions.
+- /open-sessions SEO metadata and sitemap entry.
+- Admin sessions filter for open public sessions.
+- Admin dashboard upcoming open sessions count now uses upcoming scheduled sessions.
+- Demo seeders were adjusted by inspection to create upcoming open public sessions when run manually.
+- Sensitive route rate limits for Google auth, applications, messages, reports, reviews, open session actions and teacher verification requests.
+- Fortify registration and password reset throttling middleware.
+- Basic security headers middleware.
+- Read-only admin platform security checklist.
+
+Pending product/security follow-up:
+
+- Favorites and alerts.
+- Email delivery setup with real mailbox and demo aliases.
+- Session reminders.
+- Push notifications.
+- Advanced security audit / penetration testing.
+- CSP hardening after compatibility review.
+- WebView/Capacitor wrapper or TWA evaluation.
+- Install prompt.
+- Advanced recommendation/ranking engine.
+- Optional Jitsi integration.
+
+Implemented - Mobile readiness/PWA foundation
+---------------------------------------------
+
+The mobile readiness and first PWA foundation task is completed.
+
+Implemented:
+
+- Public compact mobile header with drawer navigation.
+- Authenticated mobile bottom navigation for dashboard, classes, messages, sessions and notifications.
+- Admin drawer/header safe-area improvements for smaller screens.
+- Shared safe-area CSS utilities for notches and home indicators.
+- Larger touch targets on touch devices for buttons, inputs and selects.
+- Full-width select triggers for mobile forms.
+- Mobile form action stacking for public filters, profile/preferences, teacher profile, offer forms, application scheduling and session actions.
+- Mobile chat readability improvements.
+- Mobile chat composer kept reachable above the mobile bottom navigation.
+- Message action menu touch target improvements.
+- Long message wrapping and conversation overflow protection.
+- Scroll to latest message on conversation render/update.
+- Horizontal-scroll-safe admin table minimum widths for key data-heavy pages.
+- Cookie consent banner/modal safe-area and max-height handling.
+- PWA manifest at public/manifest.webmanifest.
+- Placeholder app icons under public/icons.
+- Main layout mobile/PWA metadata.
+- Theme color metadata.
+- viewport-fit=cover.
+- External meeting links hardened with target blank plus rel noopener noreferrer.
+- Translated helper note for external meeting links.
+
+Not implemented intentionally:
+
+- Native mobile app.
+- Capacitor/Ionic/React Native.
+- Push notifications.
+- Offline private-data caching.
+- Camera/microphone features.
+- Internal video streaming.
+- Public install prompt/banner.
+- Service worker.
+
+Pending mobile/PWA follow-up:
+
+- Push notifications.
+- Install prompt.
+- Static-asset-only service worker if approved later.
+- Offline support if ever needed.
+- TWA/Capacitor wrapper.
+- Mobile app store preparation.
+- Native OAuth flow considerations for WebView.
+- Advanced mobile UX audit after real users test it.
 
 Implemented - Internal messaging / chat first version
 -----------------------------------------------------
@@ -164,9 +253,6 @@ Future reviews and reputation improvements:
 - Review analytics.
 - Advanced review abuse detection.
 - External review emails if ever needed.
-- Teacher verification workflow.
-- Public SEO.
-- Public open sessions calendar.
 - Favorites and alerts.
 
 Session reminders
@@ -212,7 +298,6 @@ Future reputation work:
 - Advanced reputation rules.
 - Reputation rule admin configuration.
 - Advanced badge/reputation rule configuration.
-- Teacher verification workflow.
 - Advanced recommendation/ranking engine.
 
 Badges
@@ -252,16 +337,13 @@ Pending:
 
 - Advanced badge/reputation rule configuration.
 - Manual badge awarding with admin reason and audit log if ever needed.
-- Teacher verification workflow.
 - Locale-specific public URLs and hreflang.
 - Custom OG artwork.
 - Advanced sitemap splitting if the site grows.
 - Search Console submission.
 - Rich Results validation.
 - SEO analytics review after cookie consent and analytics activation.
-- Public open sessions calendar.
 - Favorites and alerts.
-- Mobile readiness/PWA foundation.
 - Push notifications.
 - Real-time chat.
 - Advanced recommendation/ranking engine.
@@ -292,13 +374,10 @@ Implemented:
 Pending:
 
 - Advanced teacher profile customization.
-- Public open sessions calendar.
-- Mobile readiness/PWA foundation.
-- Teacher verification workflow.
 - Advanced recommendations.
 
-Teacher verification workflow
------------------------------
+Implemented - Teacher verification workflow
+-------------------------------------------
 
 - Teacher requests verification.
 - Admin reviews verification request.
@@ -340,13 +419,14 @@ Pending SEO follow-up:
 - Rich Results validation.
 - SEO analytics review after cookie consent and analytics activation.
 
-Public open sessions calendar
------------------------------
+Implemented - Public open sessions calendar
+-------------------------------------------
 
 - Public calendar/list of upcoming open sessions.
-- Filter by language, category, subject, level and date.
+- Filter by search, language, category, subject, level, date, mode and sort.
 - Link from home and footer.
-- Join/signup flow through existing session/application system.
+- Join/leave flow through class session attendees, with waiting-list fallback where available.
+- Meeting URL remains private until enrollment, teacher ownership or admin access.
 
 Favorites and alerts
 --------------------

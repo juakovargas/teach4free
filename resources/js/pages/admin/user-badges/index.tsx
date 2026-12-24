@@ -238,7 +238,7 @@ export default function AdminUserBadgesIndex({
 
                 <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-[64rem] w-full text-left text-sm">
                             <thead className="border-b bg-slate-50 text-xs uppercase text-muted-foreground dark:bg-slate-950">
                                 <tr>
                                     <th className="px-4 py-3">

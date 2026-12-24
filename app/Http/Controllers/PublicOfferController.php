@@ -44,7 +44,7 @@ class PublicOfferController extends Controller
             ->publiclyVisible()
             ->with([
                 'user:id,name,avatar_path,avatar_url,city,country_code',
-                'user.teacherProfile:id,user_id,is_active,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+                'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
                     ->with('badge')
@@ -284,6 +284,7 @@ class PublicOfferController extends Controller
                 'city' => $profile?->show_location ? $offer->user->city : null,
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
                 'profile_url' => $profile?->is_active ? route('teachers.show', $offer->user) : null,
+                'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($profile, $reputation),
                 'featured_badges' => $this->badgePayloads($offer->user, 2),
@@ -331,6 +332,7 @@ class PublicOfferController extends Controller
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
                 'profile_url' => $profile?->is_active ? route('teachers.show', $offer->user) : null,
                 'headline' => $offer->user->teacherProfile?->headline,
+                'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($profile, $reputation),
                 'featured_badges' => $this->badgePayloads($offer->user, 3),
