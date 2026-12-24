@@ -3,6 +3,7 @@ import {
     ArrowRight,
     CalendarClock,
     CheckCircle2,
+    Clock,
     Globe2,
     GraduationCap,
     HandHeart,
@@ -35,6 +36,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type Stats = {
     teachers: number;
@@ -394,8 +396,7 @@ function KnowledgeConstellation() {
 }
 
 function HomeOpenSessionCard({ session }: { session: HomeOpenSession }) {
-    const { t } = useTranslation();
-    const startsAt = session.starts_at ? new Date(session.starts_at) : null;
+    const { t, locale } = useTranslation();
 
     return (
         <article className="flex min-h-72 flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-950/10 dark:border-slate-800 dark:bg-slate-900">
@@ -433,7 +434,7 @@ function HomeOpenSessionCard({ session }: { session: HomeOpenSession }) {
             <div className="mt-4 grid gap-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-2">
                     <CalendarClock className="size-4" />
-                    {startsAt ? startsAt.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-'} · {session.timezone}
+                    {formatDateTime(session.starts_at, session.timezone, locale)} · {session.timezone}
                 </span>
                 <span className="flex items-center gap-2">
                     <Clock className="size-4" />

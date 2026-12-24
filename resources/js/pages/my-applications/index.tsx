@@ -28,7 +28,7 @@ type Application = {
         meeting_url: string | null;
         duration_minutes: number;
         timezone: string;
-        teacher: { name: string; email: string; avatar?: string | null };
+        teacher: { name: string; avatar?: string | null };
         category: { name: string; color: string | null };
         subject: { name: string } | null;
         languages: { code: string; name: string }[];

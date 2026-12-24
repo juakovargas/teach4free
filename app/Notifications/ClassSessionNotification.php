@@ -67,8 +67,8 @@ class ClassSessionNotification extends Notification
             ->greeting(__('ui.notifications.mail_greeting', [], $locale))
             ->line($payload['message'])
             ->line(__('ui.sessions.email_time_line', [
-                'start' => $this->session->starts_at?->format('Y-m-d H:i'),
-                'end' => $this->session->ends_at?->format('Y-m-d H:i'),
+                'start' => $this->session->starts_at?->setTimezone($this->session->timezone)->format('Y-m-d H:i'),
+                'end' => $this->session->ends_at?->setTimezone($this->session->timezone)->format('Y-m-d H:i'),
                 'timezone' => $this->session->timezone,
             ], $locale))
             ->action(__('ui.notifications.open_action', [], $locale), $payload['action_url'])

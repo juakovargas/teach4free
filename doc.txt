@@ -5128,3 +5128,60 @@ What remains pending
 - Install prompt.
 - Advanced recommendation/ranking engine.
 - Optional Jitsi integration.
+
+Launch readiness fixes
+======================
+
+Session times
+-------------
+
+- Dates typed by teachers and students are read in the timezone written next to them and stored in UTC.
+- Pages and emails show the time in the timezone of the session (resources/js/lib/datetime.ts).
+- Sessions created before this change were stored without conversion, so review any real future session after updating.
+
+Group and open sessions
+-----------------------
+
+- ClassSessionSchedulingService creates sessions and enrolls learners, respecting capacity.
+- When a teacher accepts a learner, they can add them to an existing session of the offer or schedule a new one. The same offer never gets two scheduled sessions at the same time.
+- Teachers can schedule group and open sessions from /teacher/sessions before anyone applies.
+- Sessions can only be completed or marked as no-show once they have started, and only one time.
+
+Visibility and privacy
+----------------------
+
+- Offers and profiles of banned, blocked or paused teachers are not public and do not accept applications.
+- The "show my public profile" preference hides the teacher page. Published offers remain visible.
+- Teachers and learners do not receive each other's email address. They communicate through messages.
+- Internal verification notes are never sent to the teacher.
+- Meeting links are only sent to enrolled learners while the session is scheduled.
+
+Google login
+------------
+
+- Linking Google to an account whose email was never verified discards its previous password, two-factor setup and sessions.
+- Accounts with two-factor authentication must also complete it after Google login.
+
+Email failures
+--------------
+
+- If the mail server fails, platform notifications stay in the database and the error is logged. The user action is not interrupted.
+- Email verification and password reset still show the failure.
+- MAIL_TIMEOUT sets how many seconds to wait for the mail server (10 by default).
+
+Production data
+---------------
+
+Do not run the default seeder on a public site. It refuses to run when APP_ENV=production. Use:
+
+- php artisan migrate --force
+- php artisan db:seed --class=CatalogSeeder --force
+- php artisan teach4free:create-admin your-email@your-domain.com
+
+CatalogSeeder loads languages, categories, subjects and badges, and keeps later changes made by administrators.
+
+Translations
+------------
+
+Validation, authentication, password and account email texts are available in English, Spanish and French.
+The framework texts come from the Laravel Lang project (MIT license).

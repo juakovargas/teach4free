@@ -36,12 +36,11 @@ class TeacherVerificationController extends Controller
                 'verified_at' => $profile->verified_at?->toISOString(),
                 'rejected_reason' => $profile->verification_rejected_reason,
                 'public_note' => $profile->verification_public_note,
-                'admin_notes' => $profile->verification_admin_notes,
                 'reviewer' => $profile->verificationReviewer ? [
                     'name' => $profile->verificationReviewer->name,
                 ] : null,
                 'can_request' => $this->canRequest($profile, $request->user()),
-                'public_profile_url' => $profile->is_active ? route('teachers.show', $request->user()) : null,
+                'public_profile_url' => $request->user()->isPublicTeacher() ? route('teachers.show', $request->user()) : null,
                 'latest_request' => $latestRequest ? $this->requestPayload($latestRequest) : null,
                 'history' => $profile->verificationRequests
                     ->map(fn ($verificationRequest): array => $this->requestPayload($verificationRequest))

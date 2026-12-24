@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'last_login_ip',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -71,6 +73,46 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isRestricted(): bool
     {
         return $this->isBanned() || $this->isBlocked();
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->preferred_locale;
+    }
+
+    /**
+     * Teachers whose offers can be shown: active teaching profile and no account restriction.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeActiveTeacher(Builder $query): Builder
+    {
+        return $query
+            ->whereNull('banned_at')
+            ->whereNull('blocked_at')
+            ->whereHas('teacherProfile', fn (Builder $query) => $query->where('is_active', true));
+    }
+
+    /**
+     * Active teachers who also allow their personal profile page to be public.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopePublicTeacher(Builder $query): Builder
+    {
+        return $query->activeTeacher()->where('is_public', true);
+    }
+
+    public function isActiveTeacher(): bool
+    {
+        return ! $this->isRestricted() && (bool) $this->teacherProfile?->is_active;
+    }
+
+    public function isPublicTeacher(): bool
+    {
+        return $this->isActiveTeacher() && $this->is_public;
     }
 
     public function wantsEmailNotification(string $field): bool

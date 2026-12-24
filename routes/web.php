@@ -150,6 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('applications/{application}/cancel', [TeacherApplicationController::class, 'cancel'])->name('applications.cancel');
         Route::post('applications/{application}/schedule-session', [TeacherApplicationSessionController::class, 'store'])->name('applications.schedule-session');
         Route::get('sessions', [TeacherSessionController::class, 'index'])->name('sessions.index');
+        Route::post('sessions', [TeacherSessionController::class, 'store'])->name('sessions.store');
         Route::patch('sessions/{session}/complete', [TeacherSessionController::class, 'complete'])->name('sessions.complete');
         Route::patch('sessions/{session}/cancel', [TeacherSessionController::class, 'cancel'])->name('sessions.cancel');
         Route::patch('sessions/{session}/no-show', [TeacherSessionController::class, 'noShow'])->name('sessions.no-show');

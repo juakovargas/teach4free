@@ -119,7 +119,7 @@ class OpenSessionDiscoveryService
                 'offer.category:id,name,slug,color',
                 'offer.subject:id,name,slug',
                 'offer.languages:id,code,name,native_name',
-                'teacher:id,name,avatar_path,avatar_url,city,country_code',
+                'teacher:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                 'teacher.teacherProfile:id,user_id,is_active,is_verified,activated_at,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'teacher.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
@@ -192,7 +192,7 @@ class OpenSessionDiscoveryService
                 'initials' => $teacher?->initials,
                 'city' => $profile?->show_location ? $teacher?->city : null,
                 'country_code' => $profile?->show_location ? $teacher?->country_code : null,
-                'profile_url' => $profile?->is_active && $teacher ? route('teachers.show', $teacher) : null,
+                'profile_url' => $teacher?->isPublicTeacher() ? route('teachers.show', $teacher) : null,
                 'is_verified' => (bool) $profile?->is_verified,
                 'activated_at' => $profile?->activated_at?->toISOString(),
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),

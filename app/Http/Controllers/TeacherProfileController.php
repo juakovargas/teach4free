@@ -46,7 +46,7 @@ class TeacherProfileController extends Controller
                 'verification_url' => route('profile.teacher.verification.show'),
                 'activated_at' => $profile->activated_at?->toISOString(),
                 'paused_at' => $profile->paused_at?->toISOString(),
-                'public_profile_url' => $profile->is_active ? route('teachers.show', $request->user()) : null,
+                'public_profile_url' => $request->user()->isPublicTeacher() ? route('teachers.show', $request->user()) : null,
             ],
             'modes' => TeacherProfile::MODES,
             'meetingTools' => TeacherProfile::MEETING_TOOLS,

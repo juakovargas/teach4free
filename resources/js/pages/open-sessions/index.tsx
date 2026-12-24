@@ -30,6 +30,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 import type { Auth } from '@/types';
 
 type OpenSession = {
@@ -285,9 +286,8 @@ export default function OpenSessionsIndex({
 }
 
 function OpenSessionCard({ session, isAuthenticated }: { session: OpenSession; isAuthenticated: boolean }) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const getInitials = useInitials();
-    const startsAt = session.starts_at ? new Date(session.starts_at) : null;
 
     const join = () => {
         router.post(`/open-sessions/${session.id}/join`, {}, { preserveScroll: true });
@@ -349,7 +349,7 @@ function OpenSessionCard({ session, isAuthenticated }: { session: OpenSession; i
             </div>
 
             <div className="mt-5 grid gap-3 text-sm text-slate-700 sm:grid-cols-2 dark:text-slate-200">
-                <Info icon={CalendarClock} label={t('open_sessions.date_time')} value={startsAt ? startsAt.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-'} />
+                <Info icon={CalendarClock} label={t('open_sessions.date_time')} value={formatDateTime(session.starts_at, session.timezone, locale)} />
                 <Info icon={Globe2} label={t('open_sessions.timezone')} value={session.timezone} />
                 <Info icon={Clock} label={t('open_sessions.duration')} value={session.duration_minutes ? t('offers.duration_value', { minutes: session.duration_minutes }) : '-'} />
                 <Info icon={Users} label={t('open_sessions.available_seats')} value={t('open_sessions.available_seats_value', { available: session.available_seats, capacity: session.capacity })} />
@@ -461,6 +461,7 @@ function groupSessions(sessions: OpenSession[]) {
 
     sessions.forEach((session) => {
         const startsAt = session.starts_at ? new Date(session.starts_at) : null;
+
         if (startsAt && startsAt <= endOfToday) {
             groups[0].sessions.push(session);
         } else if (startsAt && startsAt <= endOfWeek) {

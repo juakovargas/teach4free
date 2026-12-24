@@ -7,6 +7,7 @@ use App\Models\ClassSessionAttendee;
 use App\Models\TeachingOffer;
 use App\Models\TeachingOfferApplication;
 use App\Notifications\ClassSessionNotification;
+use App\Services\ClassSessionSchedulingService;
 use App\Services\ConversationService;
 use App\Services\TeachingOfferApplicationService;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,7 @@ class StudentApplicationController extends Controller
             ->with([
                 'preferredLanguage:id,code,name,native_name',
                 'offer:id,user_id,teaching_category_id,teaching_subject_id,title,slug,session_type,meeting_tool,meeting_url,duration_minutes,timezone',
-                'offer.user:id,name,email,avatar_path,avatar_url',
+                'offer.user:id,name,avatar_path,avatar_url',
                 'offer.category:id,name,slug,color',
                 'offer.subject:id,name,slug',
                 'offer.languages:id,code,name,native_name',
@@ -74,7 +75,7 @@ class StudentApplicationController extends Controller
         TeachingOfferApplicationService $service,
         ConversationService $conversations,
     ): RedirectResponse {
-        abort_unless($offer->is_public && $offer->is_active && $offer->published_at !== null, 404);
+        abort_unless($offer->isPubliclyVisible(), 404);
 
         $languageIds = $offer->languages()->pluck('languages.id')->all();
 
@@ -82,12 +83,20 @@ class StudentApplicationController extends Controller
             'message' => ['nullable', 'string', 'max:2000'],
             'availability_note' => ['nullable', 'string', 'max:2000'],
             'preferred_language_id' => ['nullable', 'integer', Rule::in($languageIds)],
-            'preferred_starts_at' => ['nullable', 'date', 'after:now'],
+            'preferred_starts_at' => ['nullable', 'date'],
             'preferred_timezone' => ['nullable', 'string', 'timezone'],
             'class_session_id' => ['nullable', 'integer', 'exists:class_sessions,id'],
         ]);
 
         $data['preferred_timezone'] ??= $request->user()->timezone ?? 'Europe/Madrid';
+
+        if (! empty($data['preferred_starts_at'])) {
+            $data['preferred_starts_at'] = ClassSessionSchedulingService::futureLocalTime(
+                $data['preferred_starts_at'],
+                $data['preferred_timezone'],
+                'preferred_starts_at',
+            )->utc();
+        }
 
         if (count($languageIds) > 1 && empty($data['preferred_language_id'])) {
             return back()->withErrors([

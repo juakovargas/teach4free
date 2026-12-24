@@ -19,9 +19,12 @@ export function useTranslation() {
         const value = valueAtPath(translations as Record<string, unknown>, key);
         let text = typeof value === 'string' ? value : key;
 
-        Object.entries(replacements).forEach(([name, replacement]) => {
-            text = text.replaceAll(`:${name}`, String(replacement));
-        });
+        // Longest names first, so that :time does not also match the start of :timezone.
+        Object.entries(replacements)
+            .sort(([a], [b]) => b.length - a.length)
+            .forEach(([name, replacement]) => {
+                text = text.replaceAll(`:${name}`, String(replacement));
+            });
 
         return text;
     };

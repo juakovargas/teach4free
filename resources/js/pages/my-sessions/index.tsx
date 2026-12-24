@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type SessionRow = {
     attendance_id: number;
@@ -23,7 +24,7 @@ type SessionRow = {
         meeting_url: string | null;
         conversation_id: number | null;
         offer: { title: string; slug: string };
-        teacher: { name: string; email: string; avatar?: string | null };
+        teacher: { name: string; avatar?: string | null };
     };
     review: {
         can_review: boolean;
@@ -39,7 +40,7 @@ type Props = {
 };
 
 export default function MySessions({ sessions }: Props) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const { flash } = usePage().props as { flash: { status?: string } };
     const getInitials = useInitials();
 
@@ -76,7 +77,7 @@ export default function MySessions({ sessions }: Props) {
                                     <div>
                                         <h2 className="text-lg font-semibold">{session.title}</h2>
                                         <p className="mt-1 text-sm text-muted-foreground">
-                                            {new Date(session.starts_at ?? '').toLocaleString()} - {new Date(session.ends_at ?? '').toLocaleString()} / {session.timezone}
+                                            {formatDateTime(session.starts_at, session.timezone, locale)} - {formatDateTime(session.ends_at, session.timezone, locale)} / {session.timezone}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">

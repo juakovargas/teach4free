@@ -43,7 +43,7 @@ class PublicOfferController extends Controller
         $offers = TeachingOffer::query()
             ->publiclyVisible()
             ->with([
-                'user:id,name,avatar_path,avatar_url,city,country_code',
+                'user:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                 'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
@@ -126,11 +126,11 @@ class PublicOfferController extends Controller
 
     public function show(Request $request, TeachingOffer $offer): Response
     {
-        abort_unless($offer->is_public && $offer->is_active && $offer->published_at !== null, 404);
+        abort_unless($offer->isPubliclyVisible(), 404);
 
         $offer->load([
-            'user:id,name,avatar_path,avatar_url,bio,city,country_code',
-            'user.teacherProfile:id,user_id,headline,teaching_bio,is_active,is_verified,banner_path,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
+            'user:id,name,avatar_path,avatar_url,bio,city,country_code,is_public,banned_at,blocked_at',
+            'user.teacherProfile:id,user_id,headline,teaching_bio,is_active,is_verified,banner_path,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location,show_availability_summary',
             'user.userLanguages' => fn ($query) => $query
                 ->where('teaches', true)
                 ->with('language:id,code,name,native_name'),
@@ -182,7 +182,7 @@ class PublicOfferController extends Controller
             'visibleMeetingUrl' => $this->visibleMeetingUrl($offer, $currentApplication),
             'teacherAvailability' => [
                 'timezone' => $offer->user->teacherAvailabilities->first()?->timezone ?? $offer->timezone,
-                'weekly' => $offer->user->teacherAvailabilities->map(fn ($availability): array => [
+                'weekly' => ($offer->user->teacherProfile?->show_availability_summary ? $offer->user->teacherAvailabilities : collect())->map(fn ($availability): array => [
                     'day_of_week' => $availability->day_of_week,
                     'starts_at' => substr((string) $availability->starts_at, 0, 5),
                     'ends_at' => substr((string) $availability->ends_at, 0, 5),
@@ -283,7 +283,7 @@ class PublicOfferController extends Controller
                 'avatar' => $offer->user->avatar,
                 'city' => $profile?->show_location ? $offer->user->city : null,
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
-                'profile_url' => $profile?->is_active ? route('teachers.show', $offer->user) : null,
+                'profile_url' => $offer->user->isPublicTeacher() ? route('teachers.show', $offer->user) : null,
                 'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($profile, $reputation),
@@ -330,7 +330,7 @@ class PublicOfferController extends Controller
                 'avatar' => $offer->user->avatar,
                 'city' => $profile?->show_location ? $offer->user->city : null,
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
-                'profile_url' => $profile?->is_active ? route('teachers.show', $offer->user) : null,
+                'profile_url' => $offer->user->isPublicTeacher() ? route('teachers.show', $offer->user) : null,
                 'headline' => $offer->user->teacherProfile?->headline,
                 'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),

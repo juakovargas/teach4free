@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type Offer = {
     id: number;
@@ -95,7 +96,7 @@ type Props = {
 };
 
 export default function PublicOfferShow({ offer, seatSummary, currentApplication, isOwnOffer, visibleMeetingUrl, teacherAvailability, upcomingSessions, seo }: Props) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const getInitials = useInitials();
     const { auth } = usePage().props;
     const { data, setData, post, processing, errors } = useForm<ApplicationForm>({
@@ -360,7 +361,7 @@ export default function PublicOfferShow({ offer, seatSummary, currentApplication
                                                 <SelectContent>
                                                     {upcomingSessions.map((session) => (
                                                         <SelectItem key={session.id} value={String(session.id)}>
-                                                            {session.starts_at ? new Date(session.starts_at).toLocaleString() : session.title} / {session.timezone}
+                                                            {session.starts_at ? formatDateTime(session.starts_at, session.timezone, locale) : session.title} / {session.timezone}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
@@ -418,7 +419,7 @@ export default function PublicOfferShow({ offer, seatSummary, currentApplication
                                 {upcomingSessions.map((session) => (
                                     <div key={session.id} className="rounded-md bg-slate-50 px-3 py-2 dark:bg-slate-950">
                                         <p className="font-medium">{session.title}</p>
-                                        <p className="mt-1 text-muted-foreground">{session.starts_at ? new Date(session.starts_at).toLocaleString() : '-'} / {session.timezone}</p>
+                                        <p className="mt-1 text-muted-foreground">{formatDateTime(session.starts_at, session.timezone, locale)} / {session.timezone}</p>
                                         <p className="mt-1 text-muted-foreground">
                                             {session.enrolled_attendees_count}/{session.capacity}
                                         </p>

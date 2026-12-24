@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ClassSession;
+use App\Models\ClassSessionAttendee;
 use App\Models\TeachingOffer;
 use App\Models\TeachingOfferApplication;
 use App\Services\TeachingOfferApplicationService;
@@ -90,9 +92,15 @@ class TeacherApplicationController extends Controller
         return TeachingOfferApplication::query()
             ->where('teacher_user_id', $teacherId)
             ->with([
-                'student:id,name,email,avatar_path,avatar_url',
+                'student:id,name,avatar_path,avatar_url',
                 'preferredLanguage:id,code,name,native_name',
                 'offer:id,user_id,teacher_profile_id,teaching_category_id,teaching_subject_id,title,slug,session_type,max_students,duration_minutes,meeting_tool,meeting_url,timezone',
+                'offer.sessions' => fn ($query) => $query
+                    ->select(['id', 'teaching_offer_id', 'title', 'starts_at', 'timezone', 'capacity'])
+                    ->where('status', ClassSession::STATUS_SCHEDULED)
+                    ->where('starts_at', '>', now())
+                    ->withCount(['attendees as enrolled_attendees_count' => fn ($query) => $query->where('status', ClassSessionAttendee::STATUS_ENROLLED)])
+                    ->orderBy('starts_at'),
                 'offer.teacherProfile:id,default_session_duration_minutes,max_students_per_session,meeting_tool,meeting_url',
                 'offer.category:id,name,slug,color',
                 'offer.subject:id,name,slug',

@@ -53,7 +53,6 @@ type Props = {
         verified_at: string | null;
         rejected_reason: string | null;
         public_note: string | null;
-        admin_notes: string | null;
         reviewer: { name: string } | null;
         can_request: boolean;
         public_profile_url: string | null;

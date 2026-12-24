@@ -38,7 +38,7 @@ class SitemapController extends Controller
             ));
 
         User::query()
-            ->whereHas('teacherProfile', fn ($query) => $query->where('is_active', true))
+            ->publicTeacher()
             ->with('teacherProfile:id,user_id,updated_at')
             ->latest('updated_at')
             ->get(['id', 'name', 'updated_at'])

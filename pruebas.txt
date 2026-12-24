@@ -2520,3 +2520,20 @@ Additional manual checks:
 3. Confirm admin /admin/platform-settings shows the security checklist.
 
 4. Confirm external meeting links still open with target blank and rel noopener noreferrer where visible.
+
+Launch readiness tests
+----------------------
+
+Automated: php artisan test --filter=LaunchReadinessTest
+
+Manual checks:
+
+1. Schedule a session at 18:00 Europe/Madrid and confirm that both the teacher and the student see 18:00.
+
+2. Accept two students of a group offer into the same session and confirm that only one session exists.
+
+3. From /teacher/sessions, schedule an open session and confirm that it appears in /open-sessions.
+
+4. Pause a teacher profile and confirm that its page and offers return 404.
+
+5. Open /admin/platform-settings and save the form.

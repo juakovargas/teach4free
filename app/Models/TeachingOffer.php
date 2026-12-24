@@ -121,7 +121,16 @@ class TeachingOffer extends Model
         return $query
             ->where('is_public', true)
             ->where('is_active', true)
-            ->whereNotNull('published_at');
+            ->whereNotNull('published_at')
+            ->whereHas('user', fn (Builder $query) => $query->activeTeacher());
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return $this->is_public
+            && $this->is_active
+            && $this->published_at !== null
+            && (bool) $this->user?->isActiveTeacher();
     }
 
     /**

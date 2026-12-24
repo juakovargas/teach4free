@@ -472,3 +472,11 @@ Other pending platform work
 - Optional Jitsi integration.
 - Advanced public class/event pages beyond current offer detail pages.
 - Full admin CRUD screens beyond the newly implemented users, languages, incidents, categories, subjects, teaching offer visibility and application visibility.
+
+Before opening the public site
+------------------------------
+
+- Fill in the legal pages with the details of the site owner and have them reviewed.
+- Configure the production mail server and send a real verification email.
+- Create Google credentials for the production domain, or leave Google login disabled.
+- Run the migrations and a full walkthrough on the production database engine.

@@ -25,7 +25,7 @@ class TeachingOfferApplicationService
             ]);
         }
 
-        if (! $offer->is_accepting_applications) {
+        if (! $offer->is_accepting_applications || ! $offer->isPubliclyVisible()) {
             throw ValidationException::withMessages([
                 'application' => __('ui.applications.not_accepting_error'),
             ]);

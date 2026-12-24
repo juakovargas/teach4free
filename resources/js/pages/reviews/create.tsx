@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type Session = {
     id: number;
@@ -27,7 +28,7 @@ type Props = {
 };
 
 export default function ReviewCreate({ session }: Props) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const getInitials = useInitials();
     const form = useForm({
         rating: 5,
@@ -110,7 +111,7 @@ export default function ReviewCreate({ session }: Props) {
                             <h2 className="font-semibold">{t('reviews.session_context')}</h2>
                             <p className="mt-3 text-sm font-medium">{session.title}</p>
                             <p className="mt-1 text-sm text-muted-foreground">
-                                {session.starts_at ? new Date(session.starts_at).toLocaleString() : '-'} / {session.timezone}
+                                {formatDateTime(session.starts_at, session.timezone, locale)} / {session.timezone}
                             </p>
                             {session.offer && (
                                 <Link href={`/offers/${session.offer.slug}`} className="mt-3 inline-block text-sm text-emerald-700 hover:underline dark:text-emerald-300">

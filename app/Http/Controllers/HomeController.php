@@ -90,7 +90,7 @@ class HomeController extends Controller
         $matchingOffers = TeachingOffer::query()
             ->publiclyVisible()
             ->with([
-                'user:id,name,avatar_path,avatar_url,city,country_code',
+                'user:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                 'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
@@ -110,7 +110,7 @@ class HomeController extends Controller
             $fallbackOffers = TeachingOffer::query()
                 ->publiclyVisible()
                 ->with([
-                    'user:id,name,avatar_path,avatar_url,city,country_code',
+                    'user:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                     'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                     'user.userBadges' => fn ($query) => $query
                         ->publiclyVisible()
@@ -147,7 +147,7 @@ class HomeController extends Controller
         $openOffers = TeachingOffer::query()
             ->publiclyVisible()
             ->with([
-                'user:id,name,avatar_path,avatar_url,city,country_code',
+                'user:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                 'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'user.userBadges' => fn ($query) => $query
                     ->publiclyVisible()
@@ -168,7 +168,7 @@ class HomeController extends Controller
             $fallbackOffers = TeachingOffer::query()
                 ->publiclyVisible()
                 ->with([
-                    'user:id,name,avatar_path,avatar_url,city,country_code',
+                    'user:id,name,avatar_path,avatar_url,city,country_code,is_public,banned_at,blocked_at',
                     'user.teacherProfile:id,user_id,is_active,is_verified,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                     'user.userBadges' => fn ($query) => $query
                         ->publiclyVisible()
@@ -204,7 +204,7 @@ class HomeController extends Controller
     private function featuredTeachers()
     {
         $teachers = User::query()
-            ->whereHas('teacherProfile', fn ($query) => $query->where('is_active', true))
+            ->publicTeacher()
             ->with([
                 'teacherProfile:id,user_id,headline,teaching_bio,is_verified,is_accepting_requests,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'userBadges' => fn ($query) => $query
@@ -304,7 +304,7 @@ class HomeController extends Controller
                 'avatar' => $offer->user->avatar,
                 'city' => $offer->user->teacherProfile?->show_location ? $offer->user->city : null,
                 'country_code' => $offer->user->teacherProfile?->show_location ? $offer->user->country_code : null,
-                'profile_url' => $offer->user->teacherProfile?->is_active ? route('teachers.show', $offer->user) : null,
+                'profile_url' => $offer->user->isPublicTeacher() ? route('teachers.show', $offer->user) : null,
                 'is_verified' => (bool) $offer->user->teacherProfile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($offer->user->teacherProfile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($offer->user->teacherProfile, $reputation),
