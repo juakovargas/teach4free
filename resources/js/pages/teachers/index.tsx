@@ -224,12 +224,12 @@ export default function TeachersIndex({
                                 ['new_teachers', t('teacher_sorts.new_teachers')],
                             ]}
                         />
-                        <div className="flex items-end gap-2 md:col-span-4">
-                            <Button>
+                        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end md:col-span-4">
+                            <Button className="w-full sm:w-auto">
                                 <Search />
                                 {t('teachers.apply_filters')}
                             </Button>
-                            <Button type="button" variant="outline" onClick={reset}>
+                            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={reset}>
                                 <FilterX />
                                 {t('teachers.reset_filters')}
                             </Button>

@@ -53,7 +53,7 @@ export default function MessageInbox({ conversations, filters: currentFilters }:
     return (
         <>
             <Head title={t('messages.meta_title')} />
-            <div className="space-y-6 p-4 sm:p-6">
+            <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
                 <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-start gap-4">
                         <Inbox className="mt-1 size-6 text-emerald-700 dark:text-emerald-300" />
@@ -84,7 +84,7 @@ export default function MessageInbox({ conversations, filters: currentFilters }:
                             ))}
                         </SelectContent>
                     </Select>
-                    <Button>
+                    <Button className="w-full md:w-auto">
                         <Search />
                         {t('actions.search')}
                     </Button>
@@ -121,20 +121,20 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
         <Link href={`/messages/${conversation.id}`} className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs transition hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                    <Avatar className="size-11">
+                    <Avatar className="size-11 shrink-0">
                         <AvatarImage src={firstUser?.avatar ?? undefined} alt={participantLabel} />
                         <AvatarFallback>{getInitials(participantLabel)}</AvatarFallback>
                     </Avatar>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate font-semibold">{participantLabel}</h2>
+                            <h2 className="min-w-0 max-w-full truncate font-semibold">{participantLabel}</h2>
                             <Badge variant={conversation.unread_count > 0 ? 'default' : 'outline'}>
                                 {t(`conversation_types.${conversation.type}`)}
                             </Badge>
                             <Badge variant="outline">{t(`conversation_statuses.${conversation.status}`)}</Badge>
                             {conversation.unread_count > 0 && <Badge>{t('messages.unread_count', { count: conversation.unread_count })}</Badge>}
                         </div>
-                        <p className="mt-1 truncate text-sm font-medium">{conversation.subject ?? t('messages.untitled_conversation')}</p>
+                        <p className="break-anywhere mt-1 text-sm font-medium">{conversation.subject ?? t('messages.untitled_conversation')}</p>
                         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                             {conversation.last_message
                                 ? conversation.last_message.system_message
@@ -147,7 +147,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
                         )}
                     </div>
                 </div>
-                <p className="shrink-0 text-xs text-muted-foreground">
+                <p className="shrink-0 text-xs text-muted-foreground md:text-right">
                     {conversation.last_message_at ? new Date(conversation.last_message_at).toLocaleString() : '-'}
                 </p>
             </div>

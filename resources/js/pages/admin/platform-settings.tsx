@@ -1,8 +1,9 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Save, Settings } from 'lucide-react';
+import { Save, Settings, ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ContextualHelp } from '@/components/contextual-help';
 import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -34,9 +35,10 @@ type SettingsData = {
 type Props = {
     settings: SettingsData;
     supportedLocales: string[];
+    securityChecklist: { key: string; status: boolean | null }[];
 };
 
-export default function AdminPlatformSettings({ settings, supportedLocales }: Props) {
+export default function AdminPlatformSettings({ settings, supportedLocales, securityChecklist }: Props) {
     const { t } = useTranslation();
     const { flash } = usePage().props as { flash: { status?: string } };
     const form = useForm({
@@ -142,6 +144,26 @@ export default function AdminPlatformSettings({ settings, supportedLocales }: Pr
                     </p>
                 </section>
 
+                <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-start gap-4">
+                        <ShieldCheck className="mt-1 size-5 text-emerald-700 dark:text-emerald-300" />
+                        <div>
+                            <h2 className="text-lg font-semibold">{t('admin_platform_settings.security_title')}</h2>
+                            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t('admin_platform_settings.security_intro')}</p>
+                        </div>
+                    </div>
+                    <div className="mt-5 grid gap-3 md:grid-cols-2">
+                        {securityChecklist.map((item) => (
+                            <div key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-800">
+                                <span>{t(`admin_platform_settings.security_checks.${item.key}`)}</span>
+                                <Badge variant={item.status === false ? 'secondary' : item.status === true ? 'default' : 'outline'}>
+                                    {securityStatusText(item.status, t)}
+                                </Badge>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
                 <ContextualHelp title={t('admin_platform_settings.help_title')}>
                     {t('admin_platform_settings.help_body')}
                 </ContextualHelp>
@@ -172,4 +194,14 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
             {label}
         </label>
     );
+}
+
+function securityStatusText(status: boolean | null, t: (key: string) => string): string {
+    if (status === null) {
+        return t('admin_platform_settings.security_environment');
+    }
+
+    return status
+        ? t('admin_platform_settings.security_ready')
+        : t('admin_platform_settings.security_review');
 }

@@ -22,7 +22,7 @@ type Session = {
     enrolled_attendees_count: number;
     created_at: string;
     teacher: { name: string; email: string; country_code?: string | null; avatar?: string | null };
-    offer: { title: string; slug: string };
+    offer: { title: string; slug: string; session_type: string };
 };
 
 type Paginator<T> = {
@@ -37,6 +37,7 @@ type Props = {
         search: string;
         date_from: string;
         date_to: string;
+        open_public: boolean;
     };
 };
 
@@ -47,7 +48,7 @@ export default function AdminSessions({ sessions, filters }: Props) {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        router.get('/admin/sessions', form, { preserveState: true, replace: true });
+        router.get('/admin/sessions', { ...form, open_public: form.open_public ? 1 : undefined }, { preserveState: true, replace: true });
     };
 
     return (
@@ -64,7 +65,7 @@ export default function AdminSessions({ sessions, filters }: Props) {
                     </div>
                 </section>
 
-                <form onSubmit={submit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-[1fr_12rem_12rem_12rem_auto]">
+                <form onSubmit={submit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-[1fr_12rem_12rem_12rem_12rem_auto]">
                     <Field label={t('admin_sessions.search')}>
                         <Input value={form.search} onChange={(event) => setForm({ ...form, search: event.target.value })} placeholder={t('admin_sessions.search_placeholder')} />
                     </Field>
@@ -81,6 +82,12 @@ export default function AdminSessions({ sessions, filters }: Props) {
                     <Field label={t('admin_sessions.date_to')}>
                         <Input type="date" value={form.date_to} onChange={(event) => setForm({ ...form, date_to: event.target.value })} />
                     </Field>
+                    <Field label={t('admin_sessions.open_public')}>
+                        <label className="flex h-10 items-center gap-2 rounded-md border border-input px-3 text-sm">
+                            <input type="checkbox" checked={form.open_public} onChange={(event) => setForm({ ...form, open_public: event.target.checked })} />
+                            {t('admin_sessions.open_public_only')}
+                        </label>
+                    </Field>
                     <div className="flex items-end">
                         <Button className="w-full">
                             <Search />
@@ -91,7 +98,7 @@ export default function AdminSessions({ sessions, filters }: Props) {
 
                 <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-[64rem] w-full text-left text-sm">
                             <thead className="border-b bg-slate-50 text-xs uppercase text-muted-foreground dark:bg-slate-950">
                                 <tr>
                                     <th className="px-4 py-3">{t('admin_sessions.session')}</th>
@@ -113,7 +120,12 @@ export default function AdminSessions({ sessions, filters }: Props) {
                                     <tr key={session.id} className="border-b last:border-0">
                                         <td className="px-4 py-4">
                                             <p className="font-medium">{session.title}</p>
-                                            <Link href={`/offers/${session.offer.slug}`} className="text-xs text-emerald-700 hover:underline dark:text-emerald-300">{session.offer.title}</Link>
+                                            <div className="mt-1 flex flex-wrap items-center gap-2">
+                                                <Link href={`/offers/${session.offer.slug}`} className="text-xs text-emerald-700 hover:underline dark:text-emerald-300">{session.offer.title}</Link>
+                                                {session.offer.session_type === 'open_public' && (
+                                                    <Badge variant="outline" className="rounded-full text-[0.7rem]">{t('session_types.open_public')}</Badge>
+                                                )}
+                                            </div>
                                         </td>
                                         <td className="px-4 py-4">
                                             <div className="flex items-center gap-3">

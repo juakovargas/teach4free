@@ -3,6 +3,7 @@ import {
     ArrowRight,
     CalendarClock,
     CheckCircle2,
+    Clock,
     Globe2,
     GraduationCap,
     HandHeart,
@@ -31,8 +32,11 @@ import type {
 } from '@/components/public/public-identity';
 import { SeoHead } from '@/components/seo-head';
 import type { SeoHeadProps } from '@/components/seo-head';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type Stats = {
     teachers: number;
@@ -48,11 +52,37 @@ type PageProps = {
     featuredTeachers: PublicTeacher[];
     featuredOffers: PublicOffer[];
     openOffers: PublicOffer[];
+    openSessions: HomeOpenSession[];
     stats: Stats;
     languageOfferUrl: string;
     allOffersUrl: string;
     startTeachingUrl: string;
     seo: SeoHeadProps;
+};
+
+type HomeOpenSession = {
+    id: number;
+    title: string;
+    starts_at: string | null;
+    timezone: string;
+    duration_minutes: number | null;
+    available_seats: number;
+    capacity: number;
+    meeting_tool: string;
+    teacher: {
+        name: string;
+        avatar: string | null;
+        initials: string;
+        profile_url: string | null;
+        is_verified: boolean;
+        rating_summary?: { average: number | null; count: number } | null;
+    };
+    offer: {
+        title: string;
+        url: string | null;
+        category: { name: string } | null;
+        languages: PublicLanguage[];
+    };
 };
 
 export default function Welcome() {
@@ -61,7 +91,7 @@ export default function Welcome() {
         currentLanguage,
         featuredTeachers,
         featuredOffers,
-        openOffers,
+        openSessions,
         stats,
         languageOfferUrl,
         allOffersUrl,
@@ -213,19 +243,31 @@ export default function Welcome() {
                     )}
                 </PublicSection>
 
-                {openOffers.length > 0 && (
-                    <PublicSection
-                        eyebrow={t('home.open_sessions_eyebrow')}
-                        title={t('home.open_sessions_title')}
-                        intro={t('home.open_sessions_intro')}
-                    >
-                        <div className="grid gap-4 md:grid-cols-3">
-                            {openOffers.map((offer) => (
-                                <OfferCard key={offer.id} offer={offer} compact />
+                <PublicSection
+                    eyebrow={t('home.open_sessions_eyebrow')}
+                    title={t('home.open_sessions_title')}
+                    intro={t('home.open_sessions_intro')}
+                    action={
+                        <Button variant="outline" asChild>
+                            <Link href="/open-sessions">
+                                {t('home.view_all_open_sessions')}
+                                <ArrowRight />
+                            </Link>
+                        </Button>
+                    }
+                >
+                    {openSessions.length === 0 ? (
+                        <EmptyState title={t('home.open_sessions_empty_title')}>
+                            {t('home.open_sessions_empty_body')}
+                        </EmptyState>
+                    ) : (
+                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            {openSessions.map((session) => (
+                                <HomeOpenSessionCard key={session.id} session={session} />
                             ))}
                         </div>
-                    </PublicSection>
-                )}
+                    )}
+                </PublicSection>
 
                 <PublicSection
                     eyebrow={t('home.how_it_works_eyebrow')}
@@ -350,5 +392,71 @@ function KnowledgeConstellation() {
                 </div>
             </div>
         </div>
+    );
+}
+
+function HomeOpenSessionCard({ session }: { session: HomeOpenSession }) {
+    const { t, locale } = useTranslation();
+
+    return (
+        <article className="flex min-h-72 flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-950/10 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-4 flex items-start justify-between gap-3">
+                <Link href={session.teacher.profile_url ?? '/teachers'} className="flex min-w-0 items-center gap-3">
+                    <Avatar className="size-10">
+                        <AvatarImage src={session.teacher.avatar ?? undefined} alt={session.teacher.name} />
+                        <AvatarFallback>{session.teacher.initials}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1">
+                            <p className="truncate text-sm font-semibold">{session.teacher.name}</p>
+                            {session.teacher.is_verified && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.68rem] font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100" title={t('teacher_verification.public_badge_help')}>
+                                    <ShieldCheck className="size-3" />
+                                    {t('teacher_verification.public_badge_short')}
+                                </span>
+                            )}
+                        </div>
+                        {session.teacher.rating_summary && session.teacher.rating_summary.count > 0 && (
+                            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+                                <Star className="size-3 fill-current" />
+                                {t('reviews.rating_summary_short', {
+                                    rating: session.teacher.rating_summary.average ?? '-',
+                                    count: session.teacher.rating_summary.count,
+                                })}
+                            </p>
+                        )}
+                    </div>
+                </Link>
+                <Badge className="rounded-full bg-emerald-700 text-white hover:bg-emerald-700">{t('offers.free_badge')}</Badge>
+            </div>
+            <h3 className="text-lg font-semibold leading-snug text-slate-950 dark:text-white">{session.title}</h3>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{session.offer.title}</p>
+            <div className="mt-4 grid gap-2 text-sm text-muted-foreground">
+                <span className="flex items-center gap-2">
+                    <CalendarClock className="size-4" />
+                    {formatDateTime(session.starts_at, session.timezone, locale)} · {session.timezone}
+                </span>
+                <span className="flex items-center gap-2">
+                    <Clock className="size-4" />
+                    {session.duration_minutes ? t('offers.duration_value', { minutes: session.duration_minutes }) : '-'}
+                </span>
+                <span className="flex items-center gap-2">
+                    <Users className="size-4" />
+                    {t('open_sessions.available_seats_value', { available: session.available_seats, capacity: session.capacity })}
+                </span>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+                {session.offer.category && <Badge variant="outline" className="rounded-full">{session.offer.category.name}</Badge>}
+                {session.offer.languages.map((language) => (
+                    <Badge key={language.code} variant="secondary" className="rounded-full">{language.name}</Badge>
+                ))}
+            </div>
+            <Button className="mt-auto w-fit" asChild>
+                <Link href="/open-sessions">
+                    {t('open_sessions.view_session')}
+                    <ArrowRight />
+                </Link>
+            </Button>
+        </article>
     );
 }

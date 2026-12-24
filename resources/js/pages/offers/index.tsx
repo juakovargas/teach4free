@@ -52,6 +52,7 @@ type Offer = {
         city?: string | null;
         country_code?: string | null;
         profile_url?: string | null;
+        is_verified?: boolean;
         rating_summary?: { average: number | null; count: number } | null;
         reputation_summary?: PublicReputationSummary | null;
     };
@@ -181,12 +182,12 @@ export default function PublicOffers({
                         <Checkbox checked={data.accepting} onCheckedChange={(checked) => setData({ ...data, accepting: checked === true })} />
                         {t('offers.only_accepting')}
                     </label>
-                    <div className="flex items-end gap-2 md:col-span-3">
-                        <Button>
+                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end md:col-span-3">
+                        <Button className="w-full sm:w-auto">
                             <Search />
                             {t('offers.apply_filters')}
                         </Button>
-                        <Button type="button" variant="outline" onClick={reset}>
+                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={reset}>
                             <FilterX />
                             {t('offers.reset_filters')}
                         </Button>
@@ -222,6 +223,7 @@ function toPublicOffer(offer: Offer): PublicOffer {
             city: offer.user.city ?? null,
             country_code: offer.user.country_code ?? null,
             profile_url: offer.user.profile_url,
+            is_verified: offer.user.is_verified,
             rating_summary: offer.user.rating_summary,
             reputation_summary: offer.user.reputation_summary,
         },

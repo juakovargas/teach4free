@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { BadgeCheck, Eye, Image, Palette, Pause, Play, Presentation, Save, Trash2 } from 'lucide-react';
+import { BadgeCheck, Eye, Image, Palette, Pause, Play, Presentation, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ContextualHelp } from '@/components/contextual-help';
 import InputError from '@/components/input-error';
@@ -41,6 +41,8 @@ type TeacherProfile = {
     is_active: boolean;
     is_accepting_requests: boolean;
     is_verified: boolean;
+    verification_status: string;
+    verification_url: string;
     activated_at: string | null;
     paused_at: string | null;
     public_profile_url: string | null;
@@ -160,9 +162,9 @@ export default function TeacherProfilePage({
                                 </p>
                             </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
                             {profile.is_active && profile.public_profile_url && (
-                                <Button type="button" variant="outline" asChild>
+                                <Button type="button" variant="outline" className="w-full sm:w-auto" asChild>
                                     <Link href={profile.public_profile_url}>
                                         <Eye />
                                         {t('teacher_profile.preview_public_profile')}
@@ -173,13 +175,14 @@ export default function TeacherProfilePage({
                                 <Button
                                     type="button"
                                     variant="secondary"
+                                    className="w-full sm:w-auto"
                                     onClick={pause}
                                 >
                                     <Pause />
                                     {t('teacher_profile.pause')}
                                 </Button>
                             ) : (
-                                <Button type="button" onClick={activate}>
+                                <Button type="button" className="w-full sm:w-auto" onClick={activate}>
                                     <Play />
                                     {t('teacher_profile.activate')}
                                 </Button>
@@ -212,10 +215,35 @@ export default function TeacherProfilePage({
                                 </p>
                             </div>
                         </div>
-                        <Button type="button" variant="outline" asChild>
+                        <Button type="button" variant="outline" className="w-full sm:w-auto" asChild>
                             <Link href="/profile/teacher/badges">
                                 <BadgeCheck />
                                 {t('teacher_profile.manage_badges')}
+                            </Link>
+                        </Button>
+                    </div>
+                </section>
+
+                <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div className="flex items-start gap-3">
+                            <ShieldCheck className="mt-1 size-5 text-emerald-700 dark:text-emerald-300" />
+                            <div>
+                                <h2 className="font-semibold">
+                                    {t('teacher_verification.profile_section_title')}
+                                </h2>
+                                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                                    {t('teacher_verification.profile_section_intro')}
+                                </p>
+                                <p className="mt-2 text-sm font-medium">
+                                    {t('teacher_verification.current_status')}: {t(`verification_statuses.${profile.verification_status}`)}
+                                </p>
+                            </div>
+                        </div>
+                        <Button type="button" variant="outline" className="w-full sm:w-auto" asChild>
+                            <Link href={profile.verification_url}>
+                                <ShieldCheck />
+                                {t('teacher_verification.open_verification_page')}
                             </Link>
                         </Button>
                     </div>
@@ -250,9 +278,10 @@ export default function TeacherProfilePage({
                                 {t('teacher_profile.banner_requirements')}
                             </p>
                             <InputError message={bannerForm.errors.banner} />
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                                 <Button
                                     type="button"
+                                    className="w-full sm:w-auto"
                                     onClick={uploadBanner}
                                     disabled={
                                         bannerForm.processing ||
@@ -266,6 +295,7 @@ export default function TeacherProfilePage({
                                     <Button
                                         type="button"
                                         variant="outline"
+                                        className="w-full sm:w-auto"
                                         onClick={removeBanner}
                                         disabled={bannerForm.processing}
                                     >
@@ -624,7 +654,7 @@ export default function TeacherProfilePage({
                     {t('teacher_profile.external_meeting_note')}
                 </div>
 
-                <Button disabled={processing}>
+                <Button className="w-full sm:w-auto" disabled={processing}>
                     <Save />
                     {t('actions.save')}
                 </Button>

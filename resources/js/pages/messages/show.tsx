@@ -1,6 +1,7 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Archive, Check, Clipboard, CornerUpLeft, EllipsisVertical, Flag, MessageCircle, Send, ShieldAlert } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 
 import { ContextualHelp } from '@/components/contextual-help';
@@ -77,7 +78,12 @@ export default function MessageConversation({ conversation, reportTypes }: Props
     const { auth, flash } = usePage().props as { auth: Auth; flash: { status?: string } };
     const [conversationReportOpen, setConversationReportOpen] = useState(false);
     const [replyTo, setReplyTo] = useState<Message | null>(null);
+    const latestMessageRef = useRef<HTMLDivElement | null>(null);
     const form = useForm<{ body: string; reply_to_message_id: number | null }>({ body: '', reply_to_message_id: null });
+
+    useEffect(() => {
+        latestMessageRef.current?.scrollIntoView({ block: 'end' });
+    }, [conversation.messages.length]);
 
     const selectReply = (message: Message) => {
         setReplyTo(message);
@@ -104,13 +110,13 @@ export default function MessageConversation({ conversation, reportTypes }: Props
     return (
         <>
             <Head title={conversation.subject ?? t('messages.untitled_conversation')} />
-            <div className="space-y-6 p-4 sm:p-6">
+            <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
                 <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                         <div className="flex items-start gap-4">
                             <MessageCircle className="mt-1 size-6 text-emerald-700 dark:text-emerald-300" />
                             <div>
-                                <h1 className="text-2xl font-semibold tracking-normal">{conversation.subject ?? t('messages.untitled_conversation')}</h1>
+                                <h1 className="break-anywhere text-xl font-semibold tracking-normal sm:text-2xl">{conversation.subject ?? t('messages.untitled_conversation')}</h1>
                                 <div className="mt-3 flex flex-wrap gap-2">
                                     <Badge>{t(`conversation_types.${conversation.type}`)}</Badge>
                                     <Badge variant="outline">{t(`conversation_statuses.${conversation.status}`)}</Badge>
@@ -142,7 +148,7 @@ export default function MessageConversation({ conversation, reportTypes }: Props
                     onOpenChange={setConversationReportOpen}
                 />
 
-                <section className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+                <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="space-y-4">
                         <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm leading-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex gap-2 text-muted-foreground">
@@ -151,25 +157,30 @@ export default function MessageConversation({ conversation, reportTypes }: Props
                             </div>
                         </div>
 
-                        <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                        <div className="scrollbar-stable space-y-3 overflow-x-hidden rounded-lg border border-slate-200 bg-white p-3 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-slate-900">
                             {conversation.messages.length === 0 && (
                                 <p className="py-8 text-center text-sm text-muted-foreground">{t('messages.no_messages')}</p>
                             )}
-                            {conversation.messages.map((message) => (
-                                <MessageBubble
-                                    key={message.id}
-                                    canReply={conversation.can_send}
-                                    conversationId={conversation.id}
-                                    message={message}
-                                    own={message.sender?.id === auth.user?.id}
-                                    reportTypes={reportTypes}
-                                    onReply={selectReply}
-                                />
-                            ))}
+                            {conversation.messages.map((message, index) => {
+                                const isLatest = index === conversation.messages.length - 1;
+
+                                return (
+                                    <div key={message.id} ref={isLatest ? latestMessageRef : undefined}>
+                                        <MessageBubble
+                                            canReply={conversation.can_send}
+                                            conversationId={conversation.id}
+                                            message={message}
+                                            own={message.sender?.id === auth.user?.id}
+                                            reportTypes={reportTypes}
+                                            onReply={selectReply}
+                                        />
+                                    </div>
+                                );
+                            })}
                         </div>
 
                         {conversation.can_send ? (
-                            <form onSubmit={submit} className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                            <form onSubmit={submit} className="safe-area-bottom sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 rounded-lg border border-slate-200 bg-white p-4 shadow-xl shadow-slate-950/10 lg:static lg:shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 {replyTo && (
                                     <div className="mb-3 flex items-start justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-900/60 dark:bg-emerald-950/30">
                                         <div className="min-w-0">
@@ -178,7 +189,7 @@ export default function MessageConversation({ conversation, reportTypes }: Props
                                             </p>
                                             <p className="mt-1 truncate text-muted-foreground">{excerpt(replyTo.body)}</p>
                                         </div>
-                                        <Button type="button" variant="ghost" size="sm" onClick={clearReply}>
+                                        <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={clearReply}>
                                             {t('messages.cancel_reply')}
                                         </Button>
                                     </div>
@@ -186,7 +197,7 @@ export default function MessageConversation({ conversation, reportTypes }: Props
                                 <Label htmlFor="body">{t('messages.reply')}</Label>
                                 <Textarea id="body" className="mt-2 min-h-28" value={form.data.body} onChange={(event) => form.setData('body', event.target.value)} />
                                 <InputError message={form.errors.body ?? form.errors.reply_to_message_id} />
-                                <Button className="mt-3" disabled={form.processing}>
+                                <Button className="mt-3 w-full sm:w-auto" disabled={form.processing}>
                                     <Send />
                                     {t('messages.send')}
                                 </Button>
@@ -310,7 +321,7 @@ function MessageBubble({
     };
 
     return (
-        <div className={own ? 'ml-auto max-w-2xl' : 'mr-auto max-w-2xl'}>
+        <div className={own ? 'ml-auto max-w-[min(100%,42rem)]' : 'mr-auto max-w-[min(100%,42rem)]'}>
             <ReportDialog
                 actionUrl={`/messages/${conversationId}/messages/${message.id}/report`}
                 open={reportOpen}
@@ -318,19 +329,19 @@ function MessageBubble({
                 title={t('messages.report_message')}
                 onOpenChange={setReportOpen}
             />
-            <div className={`flex gap-3 ${own ? 'flex-row-reverse' : ''}`}>
+            <div className={`flex max-w-full gap-2 sm:gap-3 ${own ? 'flex-row-reverse' : ''}`}>
                 <Avatar className="size-9">
                     <AvatarImage src={message.sender?.avatar ?? undefined} alt={name} />
                     <AvatarFallback>{getInitials(name)}</AvatarFallback>
                 </Avatar>
-                <div className={own ? 'min-w-0 text-right' : 'min-w-0'}>
-                    <div className={`flex items-center gap-2 ${own ? 'justify-end' : ''}`}>
-                        <p className="text-xs text-muted-foreground">
+                <div className={own ? 'min-w-0 max-w-[calc(100%-2.75rem)] text-right' : 'min-w-0 max-w-[calc(100%-2.75rem)]'}>
+                    <div className={`flex items-center gap-1.5 sm:gap-2 ${own ? 'justify-end' : ''}`}>
+                        <p className="truncate text-xs text-muted-foreground">
                             {name} / {message.created_at ? new Date(message.created_at).toLocaleString() : '-'}
                         </p>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" aria-label={t('messages.message_actions')}>
+                                <Button variant="ghost" size="icon" className="size-9 shrink-0 text-muted-foreground" aria-label={t('messages.message_actions')}>
                                     <EllipsisVertical className="size-4" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -371,7 +382,7 @@ function MessageBubble({
                                 <p className="mt-1 line-clamp-2">{excerpt(message.reply_to_message.body)}</p>
                             </div>
                         )}
-                        <p className="whitespace-pre-wrap">{message.body}</p>
+                        <p className="break-anywhere whitespace-pre-wrap">{message.body}</p>
                     </div>
                     {copyFeedback && (
                         <p className="mt-1 text-xs text-muted-foreground">

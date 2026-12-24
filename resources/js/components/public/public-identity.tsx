@@ -82,6 +82,7 @@ export type PublicOffer = {
         city: string | null;
         country_code: string | null;
         profile_url?: string | null;
+        is_verified?: boolean;
         rating_summary?: {
             average: number | null;
             count: number;
@@ -227,15 +228,18 @@ export function TeacherCard({ teacher }: { teacher: PublicTeacher }) {
                         <AvatarFallback>{teacher.initials}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-semibold text-slate-950 dark:text-white">
                                 {teacher.name}
                             </h3>
                             {teacher.is_verified && (
-                                <ShieldCheck
-                                    className="size-4 text-emerald-600"
-                                    aria-label={t('home.teacher_verified')}
-                                />
+                                <Badge
+                                    className="rounded-full bg-emerald-700 text-white hover:bg-emerald-700"
+                                    title={t('teacher_verification.public_badge_help')}
+                                >
+                                    <ShieldCheck className="mr-1 size-3" />
+                                    {t('teacher_verification.public_badge_short')}
+                                </Badge>
                             )}
                         </div>
                         {(teacher.city || teacher.country_code) && (
@@ -372,9 +376,20 @@ export function OfferCard({
                         <p className="truncate text-sm font-medium">
                             {offer.teacher.name}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                            {offer.category.name}
-                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                            <p className="truncate text-xs text-muted-foreground">
+                                {offer.category.name}
+                            </p>
+                            {offer.teacher.is_verified && (
+                                <span
+                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.68rem] font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+                                    title={t('teacher_verification.public_badge_help')}
+                                >
+                                    <ShieldCheck className="size-3" />
+                                    {t('teacher_verification.public_badge_short')}
+                                </span>
+                            )}
+                        </div>
                         {offer.teacher.rating_summary && offer.teacher.rating_summary.count > 0 && (
                             <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300">
                                 <Star className="size-3 fill-current" />

@@ -23,7 +23,7 @@ class AdminProfileCountsTest extends TestCase
 
         Language::create(['code' => 'en', 'name' => 'English', 'native_name' => 'English', 'is_active' => true]);
         StudentProfile::create(['user_id' => $student->id, 'is_active' => true]);
-        TeacherProfile::create(['user_id' => $teacher->id, 'is_active' => true, 'is_verified' => false]);
+        TeacherProfile::create(['user_id' => $teacher->id, 'is_active' => true, 'is_verified' => false, 'verification_status' => TeacherProfile::VERIFICATION_PENDING]);
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))

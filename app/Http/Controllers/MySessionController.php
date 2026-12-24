@@ -19,7 +19,7 @@ class MySessionController extends Controller
         $attendances = $request->user()->sessionAttendances()
             ->with([
                 'session.offer:id,title,slug',
-                'session.teacher:id,name,email,avatar_path,avatar_url',
+                'session.teacher:id,name,avatar_path,avatar_url',
                 'session.conversation:id,class_session_id',
                 'session.attendees',
                 'session.application',
@@ -47,8 +47,8 @@ class MySessionController extends Controller
                             'timezone',
                             'status',
                             'meeting_tool',
-                            'meeting_url',
                         ]),
+                        'meeting_url' => $this->visibleMeetingUrl($attendance),
                         'offer' => $attendance->session->offer,
                         'teacher' => $attendance->session->teacher,
                         'conversation_id' => $attendance->session->conversation?->id,
@@ -63,6 +63,14 @@ class MySessionController extends Controller
                 ];
             }),
         ]);
+    }
+
+    private function visibleMeetingUrl(ClassSessionAttendee $attendance): ?string
+    {
+        return $attendance->status === ClassSessionAttendee::STATUS_ENROLLED
+            && $attendance->session->status === ClassSession::STATUS_SCHEDULED
+                ? $attendance->session->meeting_url
+                : null;
     }
 
     public function cancel(Request $request, ClassSession $session, ConversationService $conversations): RedirectResponse

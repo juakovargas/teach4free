@@ -4493,7 +4493,6 @@ Remaining customization work:
 
 - Advanced teacher profile customization.
 - Public open sessions calendar.
-- Mobile readiness/PWA foundation.
 - Teacher verification workflow.
 - Advanced recommendations.
 
@@ -4683,3 +4682,506 @@ What remains pending
 - Advanced consent logs export if database consent records are later required.
 - Granular script category assignment in analytics settings.
 - External content placeholders for embeds.
+
+Mobile readiness and PWA foundation - 2026-05-20
+------------------------------------------------
+
+This branch prepared Teach4Free for a stronger mobile and tablet web experience and added the first PWA foundation. It did not add a native app, Capacitor, Ionic, React Native, push notifications, offline private-data caching, camera/microphone features, internal video streaming, payments, credits, subscriptions, wallets, paid plans, commissions or monetization logic.
+
+Responsive public pages
+-----------------------
+
+The public layout now has a compact mobile header with a clear drawer menu. Public mobile navigation gives direct access to:
+
+- Find free classes.
+- Browse teachers.
+- About.
+- Start teaching.
+- Login/register for guests.
+- Dashboard, messages and notifications for authenticated users viewing public pages.
+- Language selection and appearance toggle from the compact header.
+
+The public offer and teacher filter forms now stack their primary actions on small screens, and shared select controls are full-width by default. Long labels and translated button text have more room on mobile.
+
+Responsive authenticated pages
+------------------------------
+
+Authenticated user pages now include a bottom mobile navigation bar on small screens for the primary mobile workflows:
+
+- Dashboard.
+- Find free classes.
+- Messages with unread count.
+- My sessions.
+- Notifications with unread count.
+
+The existing desktop/sidebar navigation remains unchanged. The authenticated header remains available, and the bottom navigation includes safe-area padding for devices with a home indicator.
+
+Mobile navigation
+-----------------
+
+Navigation changes were intentionally shared and conservative:
+
+- Public mobile navigation uses a right-side drawer.
+- Authenticated user navigation adds a bottom bar for frequent actions.
+- Admin navigation keeps its desktop sidebar and uses the existing small-screen drawer with safe-area support.
+- Logout remains available from the public mobile drawer for authenticated users and from the existing user/admin account menus.
+- Language selector, appearance toggle, messages and notification counts remain visible or accessible on mobile.
+
+Mobile chat improvements
+------------------------
+
+The messages inbox and conversation detail pages were improved for narrow screens:
+
+- Inbox cards now preserve readable participant, subject and unread states.
+- Conversation detail has stronger long-message wrapping and overflow protection.
+- Message action menus use larger touch targets.
+- The conversation composer is sticky above the mobile bottom navigation on small screens.
+- Reply state, report dialogs and message copy/report actions remain available on touch devices.
+- The conversation view scrolls to the latest message when the message list is rendered or updated.
+
+Mobile forms
+------------
+
+Shared inputs and selects are now more mobile-friendly:
+
+- Select triggers use full width by default.
+- Touch devices get larger minimum tap targets for buttons, inputs and selects.
+- Important form action groups stack on phones.
+- Teacher profile, preferences, offer create/edit, application scheduling, public offer filters, teacher filters, my applications and my sessions received focused mobile action/layout improvements.
+
+Responsive admin tables
+-----------------------
+
+Admin data-heavy pages keep their table-first desktop layout while becoming safer on small screens through horizontal scroll wrappers and minimum table widths. This was applied to important admin tables including:
+
+- Users.
+- Students.
+- Teachers.
+- Incidents/reports.
+- Categories.
+- Subjects.
+- Languages.
+- Badges.
+- User badges.
+- Applications.
+- Sessions.
+- Reputation.
+- Teaching offers.
+
+The admin world map already uses responsive cards and SVG scaling; the admin header and drawer now include safe-area support.
+
+PWA manifest and icons
+----------------------
+
+Added:
+
+- public/manifest.webmanifest
+- public/icons/teach4free-icon-192.png
+- public/icons/teach4free-icon-512.png
+- public/icons/teach4free-maskable-512.png
+- public/icons/teach4free-apple-touch-icon.png
+
+The manifest includes:
+
+- name and short_name: Teach4Free.
+- description.
+- start_url: /.
+- scope: /.
+- display: standalone.
+- background_color.
+- theme_color.
+- lang: en.
+- dir: ltr.
+- orientation: any.
+- categories: education, social and productivity.
+- 192x192, 512x512 and 512x512 maskable icons.
+
+The icon files are simple Teach4Free placeholder app icons generated from the local brand style. They do not use external or copyrighted assets.
+
+Mobile meta tags
+----------------
+
+The main Blade layout now includes:
+
+- viewport with viewport-fit=cover.
+- theme-color for light and dark color schemes.
+- color-scheme.
+- mobile-web-app-capable.
+- apple-mobile-web-app-capable.
+- apple-mobile-web-app-title.
+- apple-mobile-web-app-status-bar-style.
+- msapplication-TileColor.
+- apple-touch-icon link.
+- manifest link.
+
+These tags coexist with the existing Inertia SEO head and page-specific public SEO metadata.
+
+Safe-area support
+-----------------
+
+Safe-area CSS utilities were added for:
+
+- env(safe-area-inset-top).
+- env(safe-area-inset-bottom).
+- env(safe-area-inset-left).
+- env(safe-area-inset-right).
+
+They are used carefully on:
+
+- Public sticky header.
+- Authenticated header.
+- Admin sticky header.
+- Mobile drawers.
+- Authenticated bottom navigation.
+- Cookie consent banner/modal.
+- Mobile chat composer.
+
+External meeting links on mobile/WebView
+----------------------------------------
+
+External meeting links continue to use normal anchors and now use target="_blank" with rel="noopener noreferrer" where rendered in React. A translated helper note explains that the link opens an external meeting tool.
+
+This applies to visible meeting links in:
+
+- Public offer detail.
+- My applications.
+- My sessions.
+
+Future WebView or Capacitor wrappers should open these URLs in the system browser or the external meeting app instead of trapping the user inside an embedded WebView.
+
+Service worker/offline decision
+-------------------------------
+
+A service worker was intentionally not added in this branch.
+
+Reason:
+
+- Teach4Free has authenticated pages with messages, sessions, profiles, reports and admin data.
+- Caching private pages or CSRF-protected responses would be risky.
+- A safe static-asset-only service worker can be added later after installability and auth/session behavior are reviewed.
+
+Installability check notes
+--------------------------
+
+Use Chrome DevTools Application tab to verify:
+
+- Manifest loads.
+- App icons are valid and not missing.
+- Display mode is standalone.
+- Theme color is detected.
+- Lighthouse PWA checks can be run after deployment over HTTPS.
+
+No public install prompt or install banner was added yet.
+
+Future WebView/Capacitor path
+-----------------------------
+
+If Teach4Free later needs a mobile app wrapper, the recommended path is:
+
+- Keep the Laravel/Inertia web app as the source of truth.
+- Evaluate a TWA or Capacitor wrapper only after the mobile web experience is stable.
+- Keep OAuth redirects, cookies, CSRF and session lifetime behavior explicit.
+- Open external meeting links with the system browser or native app handoff.
+- Review native OAuth flow considerations before app store submission.
+- Add push notifications only after a privacy and notification-preference design is completed.
+
+What remains pending
+--------------------
+
+- Real-device mobile UX audit after users test the flows.
+- PWA install prompt.
+- Static-asset-only service worker, if approved later.
+- Offline support, if ever needed.
+- Push notifications.
+- TWA/Capacitor wrapper.
+- Mobile app store preparation.
+- Native OAuth/WebView flow review.
+- Advanced mobile admin experience beyond scroll-safe tables.
+
+Product completion: public open sessions and launch security hardening - 2026-05-21
+----------------------------------------------------------------------------------
+
+This branch adds the first public open sessions discovery flow and a small practical security hardening pass for launch readiness. It keeps Teach4Free completely free and does not introduce payments, credits, subscriptions, paid ranking, sponsored sessions or premium visibility.
+
+Public open sessions calendar/list
+----------------------------------
+
+The new public page is available at:
+
+- /open-sessions
+
+The page is a responsive, mobile-friendly discovery list grouped by date:
+
+- Today.
+- This week.
+- Later.
+
+It shows upcoming public community classes with:
+
+- Session title and description.
+- Teacher name and avatar.
+- Verified teacher badge when the teacher is approved.
+- Teacher rating summary when public visibility settings allow it.
+- Category, subject, level and teaching mode.
+- Languages.
+- Date, time and timezone.
+- Duration.
+- Available seats.
+- Meeting tool name.
+- Links to the offer detail and public teacher profile.
+
+Data source and visibility rules
+--------------------------------
+
+Class sessions are the primary data source. The discovery service only exposes sessions that are:
+
+- Scheduled.
+- Upcoming.
+- Connected to an active published public offer.
+- Connected to an open public offer type.
+- Accepting applications.
+- Connected to an active teacher profile.
+- Owned by a teacher account that is not banned or blocked.
+
+The implementation uses OpenSessionDiscoveryService to centralize the query and public payload. It avoids inventing runtime data and relies on real class_sessions plus their related teaching offers, teachers, attendees and reputation summaries.
+
+The existing platform setting allow_open_public_sessions is respected by discovery and join checks. If an admin disables it, the public page can still render but no open sessions are exposed or joinable.
+
+Open session filters and sorting
+--------------------------------
+
+The /open-sessions page supports:
+
+- Search by session title, description, offer, teacher, category or subject.
+- Language filter.
+- Category filter.
+- Subject filter.
+- Level filter.
+- Teaching mode filter.
+- Date range filter: today, this week, this month or all upcoming.
+- Sort options: soonest first, highest rated teacher and most recent teachers.
+
+The first version intentionally avoids a heavy calendar library. The date-grouped responsive list is enough for launch and works better on phones.
+
+Join and leave behavior
+-----------------------
+
+Guests can view open sessions but must log in before joining.
+
+Authenticated verified users can join when:
+
+- The session is still publicly joinable.
+- The session is upcoming and scheduled.
+- The session is not full.
+- The user is not the teacher.
+- The user is not already enrolled.
+- The account is not banned or blocked by the global restricted-user middleware.
+
+Joining creates or reactivates a class_session_attendees record with enrolled status. It also creates a session conversation if needed, adds a system message and creates internal notifications.
+
+Leaving is allowed for enrolled users before the session starts. It marks the attendee record cancelled, updates a linked application if one exists and is cancellable, adds a system message and notifies the teacher.
+
+If a session is full and the related offer allows a waiting list, the user is added to the existing offer waiting list. Automatic promotion from waiting list remains pending unless existing application logic handles it.
+
+Meeting URL visibility
+----------------------
+
+Meeting tool names can be shown publicly. Meeting URLs are not exposed to guests or unenrolled users.
+
+Meeting URLs are included in the open session payload only for:
+
+- Enrolled users.
+- The teacher who owns the session.
+- Admin users.
+
+Visible meeting links use normal external anchors with target="_blank" and rel="noopener noreferrer". This matches the mobile/WebView guidance that future wrappers should open external meeting tools in the system browser or native app handoff.
+
+Home, navigation and footer integration
+--------------------------------------
+
+The public header and mobile drawer now include Open sessions.
+
+The footer learn links now include Open sessions.
+
+The homepage now includes an Upcoming open sessions section showing a small selection of upcoming open public sessions. If none exist, it shows a teacher-facing CTA instead of a broken placeholder.
+
+SEO for open sessions
+---------------------
+
+/open-sessions has SEO metadata:
+
+- Title: Open free online sessions - Teach4Free.
+- Description: Join upcoming free online classes and community learning sessions offered by volunteer teachers.
+- Canonical URL: /open-sessions.
+
+The page uses existing SeoHead support and includes CollectionPage plus ItemList JSON-LD for the listed upcoming sessions.
+
+/open-sessions is included in the dynamic sitemap when sitemap generation is enabled.
+
+Admin visibility
+----------------
+
+The admin sessions page now supports an Open public only filter.
+
+The admin dashboard upcoming open sessions count now counts upcoming scheduled class sessions connected to open public offers instead of counting open public offers alone.
+
+The admin platform settings page includes a read-only security checklist for launch reminders.
+
+Demo data impact
+----------------
+
+Seeders were updated by inspection only. They now prepare several upcoming open public class sessions when the user runs seeding manually.
+
+The branch does not run seeders automatically.
+
+Minimal launch security hardening
+---------------------------------
+
+Rate limiting was added for sensitive actions using Laravel rate limiter middleware:
+
+- Google login redirect/callback.
+- Offer applications.
+- Message sending.
+- Report submissions.
+- Review submissions.
+- Open session join/leave.
+- Teacher verification requests.
+
+Fortify registration and password reset actions now pass through ThrottleSensitiveFortifyRequests, which limits repeated registration and password reset attempts by email and IP.
+
+Login attempts already use the existing Fortify login limiter.
+
+Authorization and restricted-user notes
+---------------------------------------
+
+Existing private routes remain behind auth and verified middleware where applicable.
+
+Admin routes remain protected by the admin middleware.
+
+The global EnsureUserIsNotRestricted middleware logs out banned or blocked users before they can continue using authenticated web routes.
+
+Open session join and leave use direct ownership/status checks so users cannot join their own teaching session or leave another user's attendee record by changing IDs.
+
+Existing controllers and services continue to be relied on for private-resource ownership in conversations, applications, reports, reviews, teacher profile customization and verification workflows. This branch adds the new open session checks without rewriting those existing policies.
+
+Upload safety
+-------------
+
+Avatar and teacher banner uploads continue using the existing validated upload flow:
+
+- Image validation.
+- File size limits.
+- Public disk storage paths.
+- Laravel-generated stored filenames.
+- No arbitrary executable uploads.
+
+This branch does not rewrite uploads.
+
+Security headers
+----------------
+
+AddSecurityHeaders now adds basic headers to web responses:
+
+- X-Frame-Options: SAMEORIGIN.
+- X-Content-Type-Options: nosniff.
+- Referrer-Policy: strict-origin-when-cross-origin.
+- Permissions-Policy with conservative defaults for camera, microphone, geolocation, payment, USB and interest cohort.
+
+A strict Content-Security-Policy was intentionally left pending because the current Laravel/Inertia/Vite setup, cookie consent scripts and possible analytics settings need a compatibility pass before CSP can be enforced safely.
+
+Private and admin noindex
+-------------------------
+
+The existing private/admin noindex behavior remains in place through the SEO foundation:
+
+- Private and admin Inertia pages get noindex metadata.
+- X-Robots-Tag is applied where appropriate.
+- Public sitemap generation excludes private/admin routes.
+
+Deployment security reminders
+-----------------------------
+
+Before production launch, verify:
+
+- APP_DEBUG=false.
+- APP_URL points to the production HTTPS domain.
+- HTTPS is enforced at the web server/proxy.
+- Session and CSRF cookies are configured for HTTPS.
+- Production Google OAuth redirect URI is configured.
+- Mail configuration uses a real mailbox/provider.
+- Queue and scheduler are configured if reminders, emails or async jobs are enabled.
+- php artisan storage:link has been run.
+- No secrets are committed.
+- Database backups and log rotation are in place.
+- CSP hardening is reviewed separately.
+
+What remains pending
+--------------------
+
+- Favorites and alerts.
+- Email delivery setup with real mailbox and demo aliases.
+- Session reminders.
+- Push notifications.
+- Advanced security audit / penetration testing.
+- Strict CSP hardening after compatibility review.
+- WebView/Capacitor wrapper or TWA evaluation.
+- Install prompt.
+- Advanced recommendation/ranking engine.
+- Optional Jitsi integration.
+
+Launch readiness fixes
+======================
+
+Session times
+-------------
+
+- Dates typed by teachers and students are read in the timezone written next to them and stored in UTC.
+- Pages and emails show the time in the timezone of the session (resources/js/lib/datetime.ts).
+- Sessions created before this change were stored without conversion, so review any real future session after updating.
+
+Group and open sessions
+-----------------------
+
+- ClassSessionSchedulingService creates sessions and enrolls learners, respecting capacity.
+- When a teacher accepts a learner, they can add them to an existing session of the offer or schedule a new one. The same offer never gets two scheduled sessions at the same time.
+- Teachers can schedule group and open sessions from /teacher/sessions before anyone applies.
+- Sessions can only be completed or marked as no-show once they have started, and only one time.
+
+Visibility and privacy
+----------------------
+
+- Offers and profiles of banned, blocked or paused teachers are not public and do not accept applications.
+- The "show my public profile" preference hides the teacher page. Published offers remain visible.
+- Teachers and learners do not receive each other's email address. They communicate through messages.
+- Internal verification notes are never sent to the teacher.
+- Meeting links are only sent to enrolled learners while the session is scheduled.
+
+Google login
+------------
+
+- Linking Google to an account whose email was never verified discards its previous password, two-factor setup and sessions.
+- Accounts with two-factor authentication must also complete it after Google login.
+
+Email failures
+--------------
+
+- If the mail server fails, platform notifications stay in the database and the error is logged. The user action is not interrupted.
+- Email verification and password reset still show the failure.
+- MAIL_TIMEOUT sets how many seconds to wait for the mail server (10 by default).
+
+Production data
+---------------
+
+Do not run the default seeder on a public site. It refuses to run when APP_ENV=production. Use:
+
+- php artisan migrate --force
+- php artisan db:seed --class=CatalogSeeder --force
+- php artisan teach4free:create-admin your-email@your-domain.com
+
+CatalogSeeder loads languages, categories, subjects and badges, and keeps later changes made by administrators.
+
+Translations
+------------
+
+Validation, authentication, password and account email texts are available in English, Spanish and French.
+The framework texts come from the Laravel Lang project (MIT license).

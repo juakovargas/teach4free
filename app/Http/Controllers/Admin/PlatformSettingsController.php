@@ -16,13 +16,23 @@ class PlatformSettingsController extends Controller
     {
         return Inertia::render('admin/platform-settings', [
             'settings' => PlatformSetting::current()->load('updater:id,name,email'),
-            'supportedLocales' => config('app.supported_locales', ['en', 'es', 'fr']),
+            'supportedLocales' => array_keys(config('app.supported_locales')),
+            'securityChecklist' => [
+                ['key' => 'debug_disabled', 'status' => app()->isProduction() ? ! config('app.debug') : null],
+                ['key' => 'https_required', 'status' => request()->isSecure()],
+                ['key' => 'rate_limiting_active', 'status' => true],
+                ['key' => 'admin_routes_protected', 'status' => true],
+                ['key' => 'private_noindex_active', 'status' => true],
+                ['key' => 'upload_limits_active', 'status' => true],
+                ['key' => 'security_headers_active', 'status' => true],
+                ['key' => 'csp_pending', 'status' => false],
+            ],
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $supportedLocales = config('app.supported_locales', ['en', 'es', 'fr']);
+        $supportedLocales = array_keys(config('app.supported_locales'));
         $data = $request->validate([
             'platform_name' => ['required', 'string', 'max:120'],
             'support_email' => ['nullable', 'email', 'max:255'],

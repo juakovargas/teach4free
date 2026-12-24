@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\SessionController as AdminSessionController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Admin\SubjectProposalController as AdminSubjectProposalController;
 use App\Http\Controllers\Admin\TeacherController as AdminTeacherController;
+use App\Http\Controllers\Admin\TeacherVerificationController as AdminTeacherVerificationController;
 use App\Http\Controllers\Admin\TeachingCategoryController as AdminTeachingCategoryController;
 use App\Http\Controllers\Admin\TeachingOfferApplicationController as AdminTeachingOfferApplicationController;
 use App\Http\Controllers\Admin\TeachingOfferController as AdminTeachingOfferController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\MyReportController;
 use App\Http\Controllers\MySessionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationPreferenceController;
+use App\Http\Controllers\OpenSessionController;
 use App\Http\Controllers\ProfilePreferencesController;
 use App\Http\Controllers\PublicOfferController;
 use App\Http\Controllers\PublicTeacherController;
@@ -56,6 +58,7 @@ use App\Http\Controllers\TeacherProfileController;
 use App\Http\Controllers\TeacherProposalController;
 use App\Http\Controllers\TeacherReviewController;
 use App\Http\Controllers\TeacherSessionController;
+use App\Http\Controllers\TeacherVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -74,24 +77,27 @@ Route::get('/teachers', [PublicTeacherController::class, 'index'])->name('teache
 Route::get('/teachers/{user}', [PublicTeacherController::class, 'show'])->name('teachers.show');
 Route::get('/offers', [PublicOfferController::class, 'index'])->name('offers.index');
 Route::get('/offers/{offer}', [PublicOfferController::class, 'show'])->name('offers.show');
+Route::get('/open-sessions', [OpenSessionController::class, 'index'])->name('open-sessions.index');
 Route::get('/support/report', [SupportReportController::class, 'create'])->name('support.report.create');
-Route::post('/support/report', [SupportReportController::class, 'store'])->name('support.report.store');
+Route::post('/support/report', [SupportReportController::class, 'store'])->middleware('throttle:reports')->name('support.report.store');
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
-Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:auth-social')->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:auth-social')->name('auth.google.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
-    Route::post('offers/{offer}/apply', [StudentApplicationController::class, 'store'])->name('offers.apply');
+    Route::post('offers/{offer}/apply', [StudentApplicationController::class, 'store'])->middleware('throttle:applications')->name('offers.apply');
+    Route::post('open-sessions/{session}/join', [OpenSessionController::class, 'join'])->middleware('throttle:open-session-actions')->name('open-sessions.join');
+    Route::delete('open-sessions/{session}/leave', [OpenSessionController::class, 'leave'])->middleware('throttle:open-session-actions')->name('open-sessions.leave');
 
     Route::get('my-applications', [StudentApplicationController::class, 'index'])->name('my-applications.index');
     Route::patch('my-applications/{application}/cancel', [StudentApplicationController::class, 'cancel'])->name('my-applications.cancel');
     Route::get('my-sessions', [MySessionController::class, 'index'])->name('my-sessions.index');
     Route::patch('my-sessions/{session}/cancel', [MySessionController::class, 'cancel'])->name('my-sessions.cancel');
     Route::get('my-sessions/{session}/review', [ReviewController::class, 'create'])->name('my-sessions.review.create');
-    Route::post('my-sessions/{session}/review', [ReviewController::class, 'store'])->name('my-sessions.review.store');
+    Route::post('my-sessions/{session}/review', [ReviewController::class, 'store'])->middleware('throttle:reviews')->name('my-sessions.review.store');
     Route::get('my-reports', [MyReportController::class, 'index'])->name('my-reports.index');
     Route::get('my-reports/incidents/{incident}', [MyReportController::class, 'showIncident'])->name('my-reports.incidents.show');
     Route::get('my-reports/conversation-reports/{report}', [MyReportController::class, 'showConversationReport'])->name('my-reports.conversation-reports.show');
@@ -101,12 +107,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::get('messages', [ConversationController::class, 'index'])->name('messages.index');
     Route::get('messages/{conversation}', [ConversationController::class, 'show'])->name('messages.show');
-    Route::post('messages/{conversation}', [ConversationController::class, 'store'])->name('messages.store');
+    Route::post('messages/{conversation}', [ConversationController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
     Route::patch('messages/{conversation}/read', [ConversationController::class, 'read'])->name('messages.read');
     Route::post('messages/{conversation}/archive', [ConversationController::class, 'archive'])->name('messages.archive');
-    Route::post('messages/{conversation}/report', [ConversationController::class, 'report'])->name('messages.report');
-    Route::post('messages/{conversation}/messages/{message}/report', [ConversationController::class, 'reportMessage'])->name('messages.messages.report');
-    Route::post('reviews/{review}/report', [ReviewReportController::class, 'store'])->name('reviews.report');
+    Route::post('messages/{conversation}/report', [ConversationController::class, 'report'])->middleware('throttle:reports')->name('messages.report');
+    Route::post('messages/{conversation}/messages/{message}/report', [ConversationController::class, 'reportMessage'])->middleware('throttle:reports')->name('messages.messages.report');
+    Route::post('reviews/{review}/report', [ReviewReportController::class, 'store'])->middleware('throttle:reports')->name('reviews.report');
     Route::post('admin/impersonation/stop', [AdminImpersonationController::class, 'stop'])->name('admin.impersonation.stop');
 
     Route::get('profile/preferences', [ProfilePreferencesController::class, 'edit'])->name('profile.preferences.edit');
@@ -125,6 +131,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('profile/teacher/banner', [TeacherProfileController::class, 'destroyBanner'])->name('profile.teacher.banner.destroy');
     Route::get('profile/teacher/badges', [TeacherBadgeController::class, 'edit'])->name('profile.teacher.badges.edit');
     Route::put('profile/teacher/badges', [TeacherBadgeController::class, 'update'])->name('profile.teacher.badges.update');
+    Route::get('profile/teacher/verification', [TeacherVerificationController::class, 'show'])->name('profile.teacher.verification.show');
+    Route::post('profile/teacher/verification/request', [TeacherVerificationController::class, 'request'])->middleware('throttle:teacher-verification')->name('profile.teacher.verification.request');
     Route::post('profile/teacher/activate', [TeacherProfileController::class, 'activate'])->name('profile.teacher.activate');
     Route::post('profile/teacher/pause', [TeacherProfileController::class, 'pause'])->name('profile.teacher.pause');
 
@@ -142,6 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('applications/{application}/cancel', [TeacherApplicationController::class, 'cancel'])->name('applications.cancel');
         Route::post('applications/{application}/schedule-session', [TeacherApplicationSessionController::class, 'store'])->name('applications.schedule-session');
         Route::get('sessions', [TeacherSessionController::class, 'index'])->name('sessions.index');
+        Route::post('sessions', [TeacherSessionController::class, 'store'])->name('sessions.store');
         Route::patch('sessions/{session}/complete', [TeacherSessionController::class, 'complete'])->name('sessions.complete');
         Route::patch('sessions/{session}/cancel', [TeacherSessionController::class, 'cancel'])->name('sessions.cancel');
         Route::patch('sessions/{session}/no-show', [TeacherSessionController::class, 'noShow'])->name('sessions.no-show');
@@ -172,6 +181,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('cookie-settings', [AdminCookieSettingsController::class, 'edit'])->name('cookie-settings.edit');
             Route::put('cookie-settings', [AdminCookieSettingsController::class, 'update'])->name('cookie-settings.update');
             Route::get('teachers', [AdminTeacherController::class, 'index'])->name('teachers.index');
+            Route::get('teacher-verifications', [AdminTeacherVerificationController::class, 'index'])->name('teacher-verifications.index');
+            Route::get('teacher-verifications/{teacherVerification}', [AdminTeacherVerificationController::class, 'show'])->name('teacher-verifications.show');
+            Route::patch('teacher-verifications/{teacherVerification}/approve', [AdminTeacherVerificationController::class, 'approve'])->name('teacher-verifications.approve');
+            Route::patch('teacher-verifications/{teacherVerification}/reject', [AdminTeacherVerificationController::class, 'reject'])->name('teacher-verifications.reject');
+            Route::patch('teacher-verifications/{teacherVerification}/revoke', [AdminTeacherVerificationController::class, 'revoke'])->name('teacher-verifications.revoke');
             Route::get('reputation', [AdminReputationController::class, 'index'])->name('reputation.index');
             Route::get('reputation/teachers', [AdminReputationController::class, 'index'])->name('reputation.teachers');
             Route::resource('badges', AdminBadgeController::class)

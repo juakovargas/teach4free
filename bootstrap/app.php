@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddNoIndexForPrivateRoutes;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsNotRestricted;
 use App\Http\Middleware\HandleAppearance;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsNotRestricted::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            AddSecurityHeaders::class,
             AddNoIndexForPrivateRoutes::class,
         ]);
     })

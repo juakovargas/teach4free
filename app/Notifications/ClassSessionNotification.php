@@ -24,6 +24,8 @@ class ClassSessionNotification extends Notification
 
     public const EVENT_STUDENT_CANCELLED = 'session_student_cancelled';
 
+    public const EVENT_OPEN_SESSION_JOINED = 'open_session_joined';
+
     public function __construct(
         private readonly ClassSession $session,
         private readonly string $event,
@@ -65,8 +67,8 @@ class ClassSessionNotification extends Notification
             ->greeting(__('ui.notifications.mail_greeting', [], $locale))
             ->line($payload['message'])
             ->line(__('ui.sessions.email_time_line', [
-                'start' => $this->session->starts_at?->format('Y-m-d H:i'),
-                'end' => $this->session->ends_at?->format('Y-m-d H:i'),
+                'start' => $this->session->starts_at?->setTimezone($this->session->timezone)->format('Y-m-d H:i'),
+                'end' => $this->session->ends_at?->setTimezone($this->session->timezone)->format('Y-m-d H:i'),
                 'timezone' => $this->session->timezone,
             ], $locale))
             ->action(__('ui.notifications.open_action', [], $locale), $payload['action_url'])

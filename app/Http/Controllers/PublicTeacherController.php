@@ -38,7 +38,7 @@ class PublicTeacherController extends Controller
         ];
 
         $teachers = User::query()
-            ->whereHas('teacherProfile', fn (Builder $query) => $query->where('is_active', true))
+            ->publicTeacher()
             ->with([
                 'teacherProfile:id,user_id,headline,teaching_bio,experience_summary,preferred_teaching_mode,is_verified,is_accepting_requests,banner_path,activated_at,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location',
                 'userLanguages' => fn ($query) => $query
@@ -157,7 +157,7 @@ class PublicTeacherController extends Controller
 
     public function show(Request $request, User $user): Response
     {
-        abort_unless($user->teacherProfile?->is_active, 404);
+        abort_unless($user->isPublicTeacher(), 404);
 
         $user->load([
             'teacherProfile:id,user_id,headline,teaching_bio,experience_summary,public_intro,preferred_teaching_mode,max_students_per_session,default_session_duration_minutes,is_verified,is_accepting_requests,banner_path,profile_accent_color,show_badges,show_reviews,show_reputation_summary,show_completed_sessions_count,show_students_helped_count,show_teaching_hours,show_location,show_availability_summary',
@@ -207,7 +207,7 @@ class PublicTeacherController extends Controller
                     'show_availability_summary' => (bool) $profile?->show_availability_summary,
                 ],
                 'badges' => $this->badgePayloads($user),
-                'availability' => $user->teacherAvailabilities->map(fn ($availability): array => [
+                'availability' => ($profile?->show_availability_summary ? $user->teacherAvailabilities : collect())->map(fn ($availability): array => [
                     'day_of_week' => $availability->day_of_week,
                     'starts_at' => substr((string) $availability->starts_at, 0, 5),
                     'ends_at' => substr((string) $availability->ends_at, 0, 5),
@@ -400,6 +400,7 @@ class PublicTeacherController extends Controller
                 'city' => $profile?->show_location ? $offer->user->city : null,
                 'country_code' => $profile?->show_location ? $offer->user->country_code : null,
                 'profile_url' => route('teachers.show', $offer->user),
+                'is_verified' => (bool) $profile?->is_verified,
                 'rating_summary' => $this->publicRatingSummary($profile, $reputation),
                 'reputation_summary' => $this->publicReputationSummary($profile, $reputation),
             ],

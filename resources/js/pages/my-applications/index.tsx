@@ -28,7 +28,7 @@ type Application = {
         meeting_url: string | null;
         duration_minutes: number;
         timezone: string;
-        teacher: { name: string; email: string; avatar?: string | null };
+        teacher: { name: string; avatar?: string | null };
         category: { name: string; color: string | null };
         subject: { name: string } | null;
         languages: { code: string; name: string }[];
@@ -99,21 +99,21 @@ export default function MyApplications({ applications }: Props) {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex flex-wrap gap-2 md:justify-end">
-                                    <Button variant="outline" size="sm" asChild>
+                                <div className="grid gap-2 sm:flex sm:flex-wrap md:justify-end">
+                                    <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
                                         <Link href={`/offers/${application.offer.slug}`}>
                                             {t('applications.view_offer')}
                                         </Link>
                                     </Button>
                                     {application.conversation_id && (
-                                        <Button variant="outline" size="sm" asChild>
+                                        <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
                                             <Link href={`/messages/${application.conversation_id}`}>
                                                 {t('messages.open_conversation')}
                                             </Link>
                                         </Button>
                                     )}
                                     {application.can_cancel && (
-                                        <Button variant="outline" size="sm" asChild>
+                                        <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
                                             <Link
                                                 href={`/my-applications/${application.id}/cancel`}
                                                 method="patch"
@@ -145,12 +145,17 @@ export default function MyApplications({ applications }: Props) {
                                 </p>
                             )}
                             {application.offer.meeting_url && (
-                                <Button className="mt-4" asChild>
-                                    <a href={application.offer.meeting_url} target="_blank" rel="noreferrer">
-                                        <ExternalLink />
-                                        {t('applications.open_meeting')}
-                                    </a>
-                                </Button>
+                                <div className="mt-4 space-y-2">
+                                    <Button className="w-full sm:w-auto" asChild>
+                                        <a href={application.offer.meeting_url} target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink />
+                                            {t('applications.open_meeting')}
+                                        </a>
+                                    </Button>
+                                    <p className="text-xs leading-5 text-muted-foreground">
+                                        {t('common.external_meeting_link_hint')}
+                                    </p>
+                                </div>
                             )}
                         </article>
                     ))}

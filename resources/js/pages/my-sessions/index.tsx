@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateTime } from '@/lib/datetime';
 
 type SessionRow = {
     attendance_id: number;
@@ -23,7 +24,7 @@ type SessionRow = {
         meeting_url: string | null;
         conversation_id: number | null;
         offer: { title: string; slug: string };
-        teacher: { name: string; email: string; avatar?: string | null };
+        teacher: { name: string; avatar?: string | null };
     };
     review: {
         can_review: boolean;
@@ -39,7 +40,7 @@ type Props = {
 };
 
 export default function MySessions({ sessions }: Props) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const { flash } = usePage().props as { flash: { status?: string } };
     const getInitials = useInitials();
 
@@ -76,7 +77,7 @@ export default function MySessions({ sessions }: Props) {
                                     <div>
                                         <h2 className="text-lg font-semibold">{session.title}</h2>
                                         <p className="mt-1 text-sm text-muted-foreground">
-                                            {new Date(session.starts_at ?? '').toLocaleString()} - {new Date(session.ends_at ?? '').toLocaleString()} / {session.timezone}
+                                            {formatDateTime(session.starts_at, session.timezone, locale)} - {formatDateTime(session.ends_at, session.timezone, locale)} / {session.timezone}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">
@@ -93,24 +94,29 @@ export default function MySessions({ sessions }: Props) {
                                         {session.offer.title}
                                     </Link>
                                 </div>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
                                     {session.meeting_url && session.status === 'scheduled' && attendance_status === 'enrolled' && (
-                                        <Button asChild>
-                                            <a href={session.meeting_url} target="_blank" rel="noreferrer">
-                                                <ExternalLink />
-                                                {t('sessions.open_meeting')}
-                                            </a>
-                                        </Button>
+                                        <div className="w-full space-y-2 sm:w-auto">
+                                            <Button className="w-full sm:w-auto" asChild>
+                                                <a href={session.meeting_url} target="_blank" rel="noopener noreferrer">
+                                                    <ExternalLink />
+                                                    {t('sessions.open_meeting')}
+                                                </a>
+                                            </Button>
+                                            <p className="text-xs leading-5 text-muted-foreground">
+                                                {t('common.external_meeting_link_hint')}
+                                            </p>
+                                        </div>
                                     )}
                                     {session.conversation_id && (
-                                        <Button variant="outline" asChild>
+                                        <Button variant="outline" className="w-full sm:w-auto" asChild>
                                             <Link href={`/messages/${session.conversation_id}`}>
                                                 {t('messages.open_session_conversation')}
                                             </Link>
                                         </Button>
                                     )}
                                     {review.can_review && (
-                                        <Button asChild>
+                                        <Button className="w-full sm:w-auto" asChild>
                                             <Link href={`/my-sessions/${session.id}/review`}>
                                                 <Star />
                                                 {t('reviews.leave_review')}
@@ -124,7 +130,7 @@ export default function MySessions({ sessions }: Props) {
                                         </Badge>
                                     )}
                                     {can_cancel && (
-                                        <Button variant="outline" onClick={() => router.patch(`/my-sessions/${session.id}/cancel`, {}, { preserveScroll: true })}>
+                                        <Button variant="outline" className="w-full sm:w-auto" onClick={() => router.patch(`/my-sessions/${session.id}/cancel`, {}, { preserveScroll: true })}>
                                             <XCircle />
                                             {t('sessions.cancel_participation')}
                                         </Button>

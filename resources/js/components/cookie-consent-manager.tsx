@@ -100,7 +100,7 @@ export function CookieConsentManager() {
         <div
             aria-modal={settings.banner_style === 'modal_center' ? true : undefined}
             className={cn(
-                'w-full rounded-lg border border-slate-200 bg-white p-5 text-slate-950 shadow-2xl shadow-slate-950/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50',
+                'max-h-[calc(100svh_-_2rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 text-slate-950 shadow-2xl shadow-slate-950/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50',
                 settings.banner_style === 'bottom_banner' ? 'max-w-5xl' : 'max-w-2xl',
             )}
             role="dialog"
@@ -191,14 +191,14 @@ export function CookieConsentManager() {
 
     if (settings.banner_style === 'bottom_banner') {
         return (
-            <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/80 p-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+            <div className="safe-area-x fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/80 px-3 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
                 <div className="mx-auto max-w-6xl">{content}</div>
             </div>
         );
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+        <div className="safe-area-x safe-area-top safe-area-bottom fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
             {content}
         </div>
     );
